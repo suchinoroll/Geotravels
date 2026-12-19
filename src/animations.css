@@ -1,0 +1,12 @@
+/* Mirrors the launcher package's scale + alpha transition structure. */
+.lock-screen{position:absolute;inset:0;z-index:7}
+.lock-screen.is-unlocking{animation:unlock .42s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
+.home-screen{will-change:transform,filter,opacity;transform-origin:50% 55%;transition:transform .32s cubic-bezier(.2,.8,.2,1),filter .24s ease-out,opacity .24s ease-out}
+.home-screen.app-is-open{transform:scale3d(.955,.955,1) translateY(8px);filter:blur(1.2px) brightness(.94);opacity:.88;pointer-events:none}
+.placeholder-app{will-change:transform,clip-path,opacity;backface-visibility:hidden}
+.placeholder-app.opening{animation:huawei-app-open .36s cubic-bezier(.2,.8,.2,1) both}
+.placeholder-app.closing{animation:huawei-app-close .28s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+@keyframes huawei-app-open{0%{opacity:.2;clip-path:inset(var(--origin-y) calc(100% - var(--origin-x)) calc(100% - var(--origin-y)) var(--origin-x) round 18px);transform:scale3d(.88,.88,1)}55%{opacity:1}100%{opacity:1;clip-path:inset(0 round 0);transform:scale3d(1,1,1)}}
+@keyframes huawei-app-close{0%{opacity:1;clip-path:inset(0 round 0);transform:scale3d(1,1,1)}100%{opacity:.1;clip-path:inset(var(--origin-y) calc(100% - var(--origin-x)) calc(100% - var(--origin-y)) var(--origin-x) round 18px);transform:scale3d(.88,.88,1)}}
+@keyframes unlock{0%{opacity:1;transform:scale3d(1,1,1);filter:blur(0)}100%{opacity:0;transform:scale3d(1.06,1.06,1);filter:blur(7px)}}
+@media (prefers-reduced-motion:reduce){.lock-screen.is-unlocking,.placeholder-app.opening,.placeholder-app.closing{animation-duration:.01ms}.home-screen{transition-duration:.01ms}}

@@ -1,0 +1,85 @@
+import PageHero from '../components/PageHero'
+import { tourFacts } from '../tourFacts'
+import './TourDetailPage.css'
+
+const translations = {
+  en: {
+    overview: 'About this tour', route: 'Your route', notes: 'Before you go',
+    hotel: 'Accommodation', included: 'Hotel stay included', absent: 'Not included',
+    guide: 'Guides', sample: 'Sample names', transport: 'Transport',
+    ask: 'Ask about dates', price: 'Price on request',
+    hint: 'Share your preferred dates and group size. Ask us to confirm availability, the meeting point and the total price.',
+    message: 'Hi, could you confirm availability and pricing for this tour?',
+  },
+  ka: {
+    overview: 'ტურის შესახებ', route: 'მარშრუტი', notes: 'სასარგებლო ინფორმაცია',
+    hotel: 'განთავსება', included: 'სასტუმროში განთავსება შედის ფასში', absent: 'არ შედის ფასში',
+    guide: 'გიდები', sample: 'სახელები მაგალითისთვისაა მითითებული', transport: 'ტრანსპორტი',
+    ask: 'თარიღების დაზუსტება', price: 'ფასი მოთხოვნისამებრ',
+    hint: 'მოგვწერე სასურველი თარიღები და მგზავრების რაოდენობა. დაგიზუსტებთ თავისუფალ ადგილებს, შეხვედრის ადგილსა და მთლიან ღირებულებას.',
+    message: 'გამარჯობა, მაინტერესებს ამ ტურის თარიღები და ღირებულება.',
+  },
+  ru: {
+    overview: 'О туре', route: 'Маршрут', notes: 'Полезная информация',
+    hotel: 'Проживание', included: 'Проживание в отеле включено', absent: 'Не входит в стоимость',
+    guide: 'Гиды', sample: 'Имена приведены для примера', transport: 'Транспорт',
+    ask: 'Уточнить даты', price: 'Цена по запросу',
+    hint: 'Укажите желаемые даты и количество участников. Мы уточним наличие мест, место встречи и итоговую стоимость.',
+    message: 'Здравствуйте! Подскажите, пожалуйста, доступные даты и стоимость этого тура.',
+  },
+  ar: {
+    overview: 'عن الجولة', route: 'مسار الجولة', notes: 'قبل الانطلاق',
+    hotel: 'الإقامة', included: 'الإقامة في الفندق مشمولة', absent: 'غير مشمول في السعر',
+    guide: 'المرشدون', sample: 'الأسماء للتوضيح فقط', transport: 'النقل',
+    ask: 'استفسر عن المواعيد', price: 'السعر عند الطلب',
+    hint: 'أرسل لنا التواريخ التي تفضّلها وعدد المسافرين لنتحقق من التوافر ونؤكد لك مكان اللقاء والتكلفة الإجمالية.',
+    message: 'مرحبًا، أودّ الاستفسار عن المواعيد المتاحة وتكلفة هذه الجولة.',
+  },
+}
+
+export default function TourDetailPage({ tour, copy, image, language, labels, detailLabels, vehicle, contacts, onBack }) {
+  const t = translations[language]
+  const title = copy.title || tour.translations.en?.title || copy.location || labels.location
+  const facts = tourFacts(tour, copy, language, labels, vehicle)
+  const stops = (copy.route || '').split(/\r?\n/).map(stop => stop.trim()).filter(Boolean)
+  const [whatsapp, phone, email] = contacts
+  const message = encodeURIComponent(t.message + '\n' + title)
+  const guide = facts.find(fact => fact.icon === 'guide')
+  const rows = [
+    ...facts.filter(fact => !['guide', 'hotel'].includes(fact.icon)),
+    ...(!vehicle ? [{ heading: t.transport, value: t.absent }] : []),
+    { heading: t.hotel, value: tour.hotel ? t.included : t.absent },
+    { heading: t.guide, value: guide?.label || t.absent },
+  ]
+
+  return <div className="tour-detail">
+    <PageHero title={title} image={image}>
+      <button type="button" className="listing-detail-back" onClick={onBack}>{language === 'ar' ? '→' : '←'} {detailLabels.back}</button>
+    </PageHero>
+    <div className="tour-layout">
+      <div className="tour-story">
+        <h2>{t.overview}</h2>
+        {copy.description && <p>{copy.description}</p>}
+        <dl>{rows.map(row => <div key={row.heading}>
+          <dt>{row.heading}</dt><dd>{row.value}</dd>
+        </div>)}</dl>
+        {guide && <div className="tour-team">
+          <i className="pill-icon guide-icon" aria-hidden="true" />
+          <div><small>{t.sample}</small><p>{guide.value}</p></div>
+        </div>}
+        {stops.length > 0 && <section><h2>{t.route}</h2>
+          <ol>{stops.map((stop, index) => <li key={index}>{stop}</li>)}</ol>
+        </section>}
+        {copy.notes && <section><h2>{t.notes}</h2><p>{copy.notes}</p></section>}
+      </div>
+      <aside className="tour-enquiry">
+        <small>{detailLabels.price.tour}</small>
+        <strong>{Number(tour.price) > 0 ? <bdi>₾{tour.price}</bdi> : t.price}</strong>
+        <p>{t.hint}</p>
+        <a href={whatsapp.href + '?text=' + message} target="_blank" rel="noopener noreferrer">{t.ask} · WhatsApp</a>
+        <a href={phone.href}><bdi>{phone.value}</bdi></a>
+        <a href={email.href + '?subject=' + encodeURIComponent(title) + '&body=' + message}>{email.value}</a>
+      </aside>
+    </div>
+  </div>
+}

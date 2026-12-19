@@ -1,0 +1,654 @@
+import TourTags from './components/TourTags'
+import { countLabel } from './countLabel'
+import { useEffect, useRef, useState } from 'react'
+import './App.css'
+import SiteHeader from './components/SiteHeader'
+import AiUnavailableSplash from './components/AiUnavailableSplash'
+import ContentEditor from './components/ContentEditor'
+import HomePage from './pages/HomePage'
+import ToursPage from './pages/ToursPage'
+import HotelsPage from './pages/HotelsPage'
+import VehiclesPage from './pages/VehiclesPage'
+import GalleryPage from './pages/GalleryPage'
+import AboutPage from './pages/AboutPage'
+import ContactPage from './pages/ContactPage'
+import ContactCallout from './components/ContactCallout'
+import AdminPage from './pages/AdminPage'
+import BookingDetailPage from './pages/BookingDetailPage'
+
+const navigation = [
+  ['Main', 'main.svg'], ['Tours', 'tours.svg'], ['Hotels', 'hotels.svg'],
+  ['Vehicles', 'vehicles.svg'], ['Gallery', 'gallery.svg'], ['About Us', 'about us.svg'], ['Contact', 'Contact.svg'],
+]
+
+const highlights = [
+  'Comfortable cars', 'Beautiful, well-equipped hotels', 'Tours to every destination in Georgia',
+  'Experienced local guides', 'Personalized travel planning', '24/7 support',
+]
+
+const services = [
+  ['Custom tours', 'Explore Georgia at your own pace, with a route tailored to your interests.', 'tours.svg'],
+  ['Hotel bookings', 'We find hotels that suit your route, preferences, and budget.', 'hotels.svg'],
+  ['Local guides', 'Get to know each place through the stories of local guides.', 'about us.svg'],
+  ['Event planning', 'We plan your celebration from start to finish.', 'Contact.svg'],
+]
+
+const publicTranslations = {
+  en: { nav: ['Home', 'Tours', 'Hotels', 'Vehicles', 'Gallery', 'About Us', 'Contact'], aboutLabel: 'About us', aboutIntro: 'Explore the mountains of Kazbegi, the caves of Imereti, and the coast of Adjara.', aboutText: 'GeoTravels plans private and group tours across Georgia. We arrange your transport, hotels, and guides around your itinerary.', highlights, servicesHeading: <>We make <span>Georgia</span> easy to <span>explore</span>.</>, services },
+  ka: { nav: ['მთავარი', 'ტურები', 'სასტუმროები', 'ტრანსპორტი', 'გალერეა', 'ჩვენს შესახებ', 'კონტაქტი'], aboutLabel: 'ჩვენს შესახებ', aboutIntro: 'აღმოაჩინე ყაზბეგის მთები, იმერეთის მღვიმეები და აჭარის სანაპირო.', aboutText: 'GeoTravels გთავაზობს ინდივიდუალურ და ჯგუფურ ტურებს საქართველოს მასშტაბით. ჩვენ ვიზრუნებთ ტრანსპორტზე, განთავსებასა და გიდის მომსახურებაზე.', highlights: ['კომფორტული ტრანსპორტი', 'კეთილმოწყობილი სასტუმროები', 'ტურები საქართველოს ყველა კუთხეში', 'გამოცდილი ადგილობრივი გიდები', 'შენზე მორგებული მარშრუტები', '24/7 მხარდაჭერა'], servicesHeading: <>საქართველოში მოგზაურობა <span>მარტივია</span>.</>, services: [['ინდივიდუალური ტურები', 'შენზე მორგებული მარშრუტები საქართველოს ყველა კუთხეში.', 'tours.svg'], ['სასტუმროს დაჯავშნა', 'შენი მარშრუტისა და ბიუჯეტის მიხედვით შეგირჩევთ სასტუმროს.', 'hotels.svg'], ['ადგილობრივი გიდები', 'აღმოაჩინე საქართველო ადგილობრივ გიდებთან ერთად.', 'about us.svg'], ['ღონისძიებების დაგეგმვა', 'შენი ღონისძიების ყველა დეტალზე ვიზრუნებთ.', 'Contact.svg']] },
+  ru: { nav: ['Главная', 'Туры', 'Отели', 'Транспорт', 'Галерея', 'О нас', 'Контакты'], aboutLabel: 'О нас', aboutIntro: 'Посетите самые красивые уголки Грузии — от Казбеги и Имерети до Аджарии.', aboutText: 'GeoTravels организует индивидуальные и групповые туры по Грузии. Мы подберём транспорт, отели и гидов с учётом вашего маршрута.', highlights: ['Комфортный транспорт', 'Удобные отели', 'Туры по всей Грузии', 'Опытные гиды', 'Планирование с учётом ваших пожеланий', 'Поддержка 24/7'], servicesHeading: <>Путешествовать по <span>Грузии</span> легко.</>, services: [['Индивидуальные туры', 'Мы составим маршрут с учётом ваших интересов и привычного темпа.', 'tours.svg'], ['Бронирование отелей', 'Комфортные места для отдыха на каждом этапе пути.', 'hotels.svg'], ['Местные гиды', 'Живые истории и полезные советы от наших гидов.', 'about us.svg'], ['Организация мероприятий', 'Поможем выбрать площадку и организуем ваше мероприятие.', 'Contact.svg']] },
+  ar: { nav: ['الرئيسية', 'الجولات', 'الفنادق', 'المواصلات', 'المعرض', 'من نحن', 'اتصل بنا'], aboutLabel: 'من نحن', aboutIntro: 'اكتشف جبال كازبيجي وكهوف إيميريتي وساحل أدجارا.', aboutText: 'تنظم GeoTravels رحلات فردية وجماعية في جورجيا. نرتّب لك المواصلات والإقامة وخدمات الإرشاد السياحي وفقًا لمسار رحلتك.', highlights: ['مواصلات مريحة', 'فنادق مجهزة جيداً', 'جولات إلى كل وجهات جورجيا', 'مرشدون سياحيون محليون', 'تخطيط يناسب احتياجاتك', 'دعم على مدار الساعة'], servicesHeading: <>السفر في <span>جورجيا</span> سهل.</>, services: [['جولات مخصصة', 'نصمّم لك رحلة في جورجيا تناسب وقتك واهتماماتك.', 'tours.svg'], ['حجز الفنادق', 'إقامات مريحة تناسب خط سير رحلتك وميزانيتك.', 'hotels.svg'], ['مرشدون محليون', 'اكتشف الأماكن من خلال قصص وتجارب محلية حقيقية.', 'about us.svg'], ['تخطيط الفعاليات', 'ننظّم فعاليتك ونهتم بكل تفاصيلها من البداية إلى النهاية.', 'Contact.svg']] },
+}
+
+// Editable copy for every existing homepage section, kept separate from layout/icon data.
+const editableSectionDefaults = {
+  en: { aboutLabel: 'About us', aboutIntro: 'Explore the mountains of Kazbegi, the caves of Imereti, and the coast of Adjara.', aboutText: 'GeoTravels plans private and group tours across Georgia. We arrange your transport, hotels, and guides around your itinerary.', servicesLead: 'We make ', servicesAccent: 'Georgia', servicesTail: ' easy to explore.', service0Title: 'Custom tours', service0Description: 'Explore Georgia at your own pace, with a route tailored to your interests.', service1Title: 'Hotel bookings', service1Description: 'We find hotels that suit your route, preferences, and budget.', service2Title: 'Local guides', service2Description: 'Get to know each place through the stories of local guides.', service3Title: 'Event planning', service3Description: 'We plan your celebration from start to finish.' },
+  ka: { aboutLabel: 'ჩვენს შესახებ', aboutIntro: 'აღმოაჩინე ყაზბეგის მთები, იმერეთის მღვიმეები და აჭარის სანაპირო.', aboutText: 'GeoTravels გთავაზობს ინდივიდუალურ და ჯგუფურ ტურებს საქართველოს მასშტაბით. ჩვენ ვიზრუნებთ ტრანსპორტზე, განთავსებასა და გიდის მომსახურებაზე.', servicesLead: 'საქართველოში მოგზაურობა ', servicesAccent: 'მარტივია', servicesTail: '.', service0Title: 'ინდივიდუალური ტურები', service0Description: 'შენზე მორგებული მარშრუტები საქართველოს ყველა კუთხეში.', service1Title: 'სასტუმროს დაჯავშნა', service1Description: 'შენი მარშრუტისა და ბიუჯეტის მიხედვით შეგირჩევთ სასტუმროს.', service2Title: 'ადგილობრივი გიდები', service2Description: 'აღმოაჩინე საქართველო ადგილობრივ გიდებთან ერთად.', service3Title: 'ღონისძიებების დაგეგმვა', service3Description: 'შენი ღონისძიების ყველა დეტალზე ვიზრუნებთ.' },
+  ru: { aboutLabel: 'О нас', aboutIntro: 'Посетите самые красивые уголки Грузии — от Казбеги и Имерети до Аджарии.', aboutText: 'GeoTravels организует индивидуальные и групповые туры по Грузии. Мы подберём транспорт, отели и гидов с учётом вашего маршрута.', servicesLead: 'Путешествовать по ', servicesAccent: 'Грузии', servicesTail: ' легко.', service0Title: 'Индивидуальные туры', service0Description: 'Мы составим маршрут с учётом ваших интересов и привычного темпа.', service1Title: 'Бронирование отелей', service1Description: 'Комфортные места для отдыха на каждом этапе пути.', service2Title: 'Местные гиды', service2Description: 'Живые истории и полезные советы от наших гидов.', service3Title: 'Организация мероприятий', service3Description: 'Поможем выбрать площадку и организуем ваше мероприятие.' },
+  ar: { aboutLabel: 'من نحن', aboutIntro: 'اكتشف جبال كازبيجي وكهوف إيميريتي وساحل أدجارا.', aboutText: 'تنظم GeoTravels رحلات فردية وجماعية في جورجيا. نرتّب لك المواصلات والإقامة وخدمات الإرشاد السياحي وفقًا لمسار رحلتك.', servicesLead: 'السفر في ', servicesAccent: 'جورجيا', servicesTail: ' سهل.', service0Title: 'جولات مخصصة', service0Description: 'نصمّم لك رحلة في جورجيا تناسب وقتك واهتماماتك.', service1Title: 'حجز الفنادق', service1Description: 'إقامات مريحة تناسب خط سير رحلتك وميزانيتك.', service2Title: 'مرشدون محليون', service2Description: 'اكتشف الأماكن من خلال قصص وتجارب محلية حقيقية.', service3Title: 'تخطيط الفعاليات', service3Description: 'ننظّم فعاليتك ونهتم بكل تفاصيلها من البداية إلى النهاية.' },
+}
+
+const adminNavigation = ['მიმოხილვა', 'ჯავშნები', 'ტურები', 'სასტუმროები', 'ტრანსპორტი', 'კონტენტი', 'პარამეტრები']
+const seedBookings = []
+// Imported from the previous GeoTravels catalogue so they remain editable in the new admin.
+const seedTours = [
+  { id: 1700000000002, price: 1600, status: 'გამოქვეყნებული', people: '2', guides: '1', vehicle: 'car', hotel: true, image: 'https://geotravels.ge/images/martvili-canyons-georgia.jpg', translations: { en: { title: 'Georgia’s Classic Route', duration: '7 days', location: 'Georgia', description: 'A seven-day road journey with a driver, from Tbilisi’s old streets to Borjomi, Bakuriani, Batumi, Gonio, Martvili and Okatse. The tour includes six nights in Tbilisi, Bakuriani and Batumi.' }, ka: { title: 'საქართველოს კლასიკური მარშრუტი', duration: '7 დღე', location: 'საქართველო', description: 'შვიდი დღის განმავლობაში მძღოლთან ერთად მოინახულებ თბილისს, ბორჯომს, ბაკურიანს, ბათუმს, გონიოს, მარტვილსა და ოკაცეს. ტური მოიცავს ექვს ღამეს თბილისში, ბაკურიანსა და ბათუმში.' }, ru: { title: 'Классический маршрут по Грузии', duration: '7 дней', location: 'Грузия', description: 'Семидневное путешествие с водителем: старый Тбилиси, Боржоми, Бакуриани, Батуми, Гонио, Мартвили и Окаце. В программу входят шесть ночёвок в Тбилиси, Бакуриани и Батуми.' }, ar: { title: 'المسار الكلاسيكي في جورجيا', duration: '7 أيام', location: 'جورجيا', description: 'رحلة برية لمدة سبعة أيام مع سائق، من أزقة تبليسي القديمة إلى بورجومي وباكورياني وباتومي وغونيو ومارتفيلي وأوكاتسي. تشمل ست ليالٍ في تبليسي وباكورياني وباتومي.' } } },
+  { id: 1700000000003, price: 2100, status: 'გამოქვეყნებული', people: '2', guides: '1', vehicle: 'car', hotel: true, image: 'https://geotravels.ge/images/Bakuriani5%20-%20Copy.jpg', translations: { en: { title: 'The Complete Georgia Circuit', duration: '10 days', location: 'Georgia', description: 'A ten-day, driver-led circuit through Tbilisi, Gudauri, Kazbegi, Bakuriani, Borjomi, Rabati, Batumi and Martvili, with nine nights of accommodation in Tbilisi, Bakuriani and Batumi.' }, ka: { title: 'საქართველოს დიდი წრე', duration: '10 დღე', location: 'საქართველო', description: 'ათდღიანი მარშრუტი მძღოლთან ერთად თბილისიდან გუდაურში, ყაზბეგში, ბაკურიანში, ბორჯომში, რაბათში, ბათუმსა და მარტვილში. ტური მოიცავს ცხრა ღამეს თბილისში, ბაკურიანსა და ბათუმში.' }, ru: { title: 'Большое путешествие по Грузии', duration: '10 дней', location: 'Грузия', description: 'Десятидневное путешествие с водителем по Тбилиси, Гудаури, Казбеги, Бакуриани, Боржоми, Рабати, Батуми и Мартвили. В программу входят девять ночёвок в Тбилиси, Бакуриани и Батуми.' }, ar: { title: 'الجولة الكبرى في جورجيا', duration: '10 أيام', location: 'جورجيا', description: 'جولة لمدة عشرة أيام مع سائق عبر تبليسي وغوداوري وكازبيجي وباكورياني وبورجومي وراباتي وباتومي ومارتفيلي، مع تسع ليالٍ في تبليسي وباكورياني وباتومي.' } } },
+  { id: 1700000000004, price: 300, status: 'გამოქვეყნებული', people: '2', guides: '1', vehicle: 'car', hotel: false, image: 'https://geotravels.ge/images/Kutaisi.jpg', translations: { en: { title: 'Kutaisi Caves & Old Town Escape', duration: '1 day', location: 'Kutaisi', description: 'A relaxed day in western Georgia: explore Prometheus Cave and Sataplia Cave, then wander through Kutaisi’s historic center.' }, ka: { title: 'ქუთაისის მღვიმეები და ძველი ქალაქი', duration: '1 დღე', location: 'ქუთაისი', description: 'მშვიდი დღე დასავლეთ საქართველოში — აღმოაჩინე პრომეთესა და სათაფლიის მღვიმეები, შემდეგ კი გაისეირნე ძველი ქუთაისის ქუჩებში.' }, ru: { title: 'Пещеры и старый город Кутаиси', duration: '1 день', location: 'Кутаиси', description: 'Спокойный день в западной Грузии: пещера Прометея, пещера Сатаплия и прогулка по историческому центру Кутаиси.' }, ar: { title: 'كهوف ومدينة كوتايسي القديمة', duration: 'يوم واحد', location: 'كوتايسي', description: 'يوم هادئ في غرب جورجيا: استكشف كهف بروميثيوس وكهف ساتابليا، ثم تجول في البلدة القديمة في كوتايسي.' } } },
+  { id: 1700000000005, price: 1100, status: 'გამოქვეყნებული', people: '2', guides: '1', vehicle: 'car', hotel: true, image: 'https://geotravels.ge/images/batumi.jpg', translations: { en: { title: 'West Georgia Explorer', duration: '5 days', location: 'Kutaisi', description: 'Begin at Kutaisi Airport and explore Sataplia, Martvili, Okatse, Batumi, Makhuntseti, Tskaltubo and Prometheus Cave with a private driver. The tour includes four nights in Kutaisi and Batumi.' }, ka: { title: 'დასავლეთ საქართველოს აღმოჩენა', duration: '5 დღე', location: 'ქუთაისი', description: 'დაიწყე მოგზაურობა ქუთაისის აეროპორტიდან და მძღოლთან ერთად აღმოაჩინე სათაფლია, მარტვილი, ოკაცე, ბათუმი, მახუნცეთი, წყალტუბო და პრომეთეს მღვიმე. ტური მოიცავს ოთხ ღამეს ქუთაისსა და ბათუმში.' }, ru: { title: 'Открывая западную Грузию', duration: '5 дней', location: 'Кутаиси', description: 'Начните путешествие в аэропорту Кутаиси и с личным водителем откройте Сатаплию, Мартвили, Окаце, Батуми, Махунцети, Цхалтубо и пещеру Прометея. В программу входят четыре ночёвки в Кутаиси и Батуми.' }, ar: { title: 'استكشاف غرب جورجيا', duration: '5 أيام', location: 'كوتايسي', description: 'ابدأ من مطار كوتايسي واستكشف ساتابليا ومارتفيلي وأوكاتسي وباتومي وماخونتسيتي وتسقالتوبو وكهف بروميثيوس مع سائق خاص. تشمل الرحلة أربع ليالٍ في كوتايسي وباتومي.' } } },
+]
+const hotelImages = [
+  'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=82&fm=webp',
+  'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=82&fm=webp',
+  'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=1200&q=82&fm=webp',
+]
+const seedHotels = []
+
+const tourPageLabels = {
+  en: { eyebrow: 'Curated journeys', title: <>Explore <span>Georgia</span> your way.</>, location: 'Georgia', people: '2 people', vehicle: 'Car', guide: 'guide', hotel: 'Hotel', view: 'View', empty: 'No tours are available yet.' },
+  ka: { eyebrow: 'შერჩეული მარშრუტები', title: <>აღმოაჩინე <span>საქართველო</span> შენებურად.</>, location: 'საქართველო', people: '2 ადამიანი', vehicle: 'მანქანა', guide: 'გიდი', hotel: 'სასტუმრო', view: 'ნახვა', empty: 'ტურები ჯერ არ არის დამატებული.' },
+  ru: { eyebrow: 'Авторские маршруты', title: <>Откройте <span>Грузию</span> по-своему.</>, location: 'Грузия', people: '2 человека', vehicle: 'машина', guide: 'гид', hotel: 'отель', view: 'Посмотреть', empty: 'Туры пока не добавлены.' },
+  ar: { eyebrow: 'رحلات مختارة', title: <>اكتشف <span>جورجيا</span> بطريقتك.</>, location: 'جورجيا', people: 'شخصان', vehicle: 'سيارة', guide: 'دليل', hotel: 'فندق', view: 'عرض', empty: 'لا توجد جولات مضافة بعد.' },
+}
+const hotelPageLabels = {
+  en: { eyebrow: 'Selected stays', title: <>Find your perfect stay in <span>Georgia</span>.</>, location: 'Georgia', rooms: 'rooms', stars: 'stars', book: 'Book now', priceOnRequest: 'Price on request', empty: 'No hotels are available yet.' },
+  ka: { eyebrow: 'შერჩეული სასტუმროები', title: <>იპოვე სასტუმრო <span>საქართველოში</span>.</>, location: 'საქართველო', rooms: 'ნომერი', stars: 'ვარსკვლავი', book: 'დაჯავშნა', priceOnRequest: 'ფასი მოთხოვნისამებრ', empty: 'სასტუმროები ჯერ არ არის დამატებული.' },
+  ru: { eyebrow: 'Выбранные отели', title: <>Найдите отель в <span>Грузии</span>.</>, location: 'Грузия', rooms: 'номеров', stars: 'звёзд', book: 'Забронировать', priceOnRequest: 'Цена по запросу', empty: 'Отели пока не добавлены.' },
+  ar: { eyebrow: 'إقامات مختارة', title: <>اختر فندقك في <span>جورجيا</span>.</>, location: 'جورجيا', rooms: 'غرفة', stars: 'نجوم', book: 'احجز الآن', priceOnRequest: 'السعر عند الطلب', empty: 'لا توجد فنادق متاحة بعد.' },
+}
+const galleryPageLabels = {
+  en: { eyebrow: 'A visual journey', title: <>See <span>Georgia</span> unfold.</>, intro: 'Explore Georgia through photos of its towns, mountains, and coast.', items: 'photos', image: 'Georgia', loading: 'Loading the gallery…', empty: 'The gallery is unavailable right now.' },
+  ka: { eyebrow: 'ვიზუალური მოგზაურობა', title: <>ნახე <span>საქართველო</span> ახალი თვალით.</>, intro: 'ფოტოები საქართველოს სხვადასხვა კუთხიდან.', items: 'ფოტო', image: 'საქართველო', loading: 'გალერეა იტვირთება…', empty: 'გალერეა ახლა მიუწვდომელია.' },
+  ru: { eyebrow: 'Визуальное путешествие', title: <>Увидьте <span>Грузию</span> по-новому.</>, intro: 'Города, горы и побережье Грузии в фотографиях.', items: 'фотографий', image: 'Грузия', loading: 'Галерея загружается…', empty: 'Галерея сейчас недоступна.' },
+  ar: { eyebrow: 'رحلة بصرية', title: <>اكتشف <span>جورجيا</span> بالصور.</>, intro: 'صور من مدن جورجيا وجبالها وسواحلها.', items: 'صور', image: 'لحظة من جورجيا', loading: 'جارٍ تحميل المعرض…', empty: 'المعرض غير متاح الآن.' },
+}
+const aboutPageLabels = {
+  en: { eyebrow: 'About GeoTravels', title: <>More than a trip.<br />Get to know <span>Georgia</span>.</>, story: 'Our approach', promise: 'Travel made personal', values: ['Local knowledge', 'Thoughtful pacing', 'Real care'], valueText: ['Routes shaped by people who know the country.', 'Take time to explore each stop at your own pace.', 'We’re here to help before, during, and after your trip.'], note: 'One country. Infinite stories.' },
+  ka: { eyebrow: 'GeoTravels-ის შესახებ', title: <>მოგზაურობაზე მეტი.<br />გაიცანი <span>საქართველო</span> ახლოდან.</>, story: 'ჩვენი მიდგომა', promise: 'შენზე მორგებული მოგზაურობა', values: ['ადგილობრივი გამოცდილება', 'ზუსტად შერჩეული ტემპი', 'ნამდვილი ზრუნვა'], valueText: ['მარშრუტებს ადგილობრივი გიდები ადგენენ.', 'თითოეული ადგილის გასაცნობად საკმარისი დრო გექნება.', 'მხარდაჭერა მოგზაურობამდე, მოგზაურობისას და მის შემდეგ.'], note: 'ერთი ქვეყანა. უსასრულო ისტორიები.' },
+  ru: { eyebrow: 'О GeoTravels', title: <>Больше, чем поездка.<br />Познакомьтесь с <span>Грузией</span> по-настоящему.</>, story: 'Наш подход', promise: 'Путешествие для вас', values: ['Знание страны', 'Продуманный ритм', 'Настоящая забота'], valueText: ['Маршруты от людей, которые действительно знают страну.', 'У вас будет время познакомиться с каждым местом.', 'Мы на связи до поездки, во время путешествия и после возвращения.'], note: 'Одна страна. Бесконечные истории.' },
+  ar: { eyebrow: 'عن GeoTravels', title: <>أكثر من رحلة.<br />تعرّف على <span>جورجيا</span> عن قرب.</>, story: 'نهجنا', promise: 'رحلة مصممة لك', values: ['معرفة محلية', 'إيقاع مدروس', 'اهتمام حقيقي'], valueText: ['مسارات من أشخاص يعرفون البلاد حقاً.', 'نمنحك وقتًا كافيًا لاستكشاف كل وجهة.', 'نحن معك قبل الرحلة وأثناءها وبعدها.'], note: 'بلد واحد. حكايات لا تنتهي.' },
+}
+const contactPageLabels = {
+  en: { eyebrow: 'Start a conversation', title: <>Let’s plan your trip to <span>Georgia</span>.</>, intro: 'Tell us where you’d like to go and how much time you have. We’ll help you plan the route.', asideTitle: 'A great trip starts with a conversation.', asideText: 'Start with your dates, group size, and interests.', response: 'Personalized planning · Local guides · Flexible itineraries', formTitle: 'Tell us about your trip', name: 'Your name', email: 'Email address', dates: 'Preferred dates', message: 'What would you love to experience?', send: 'Save request', saved: 'Your request is saved in this browser. It hasn’t been sent.', details: ['WhatsApp', 'Phone', 'Email', 'Address'], missingDetails: 'Add your details', ctaTitle: <>Ready to see <span>Georgia</span> differently?</>, ctaText: 'Tell us what you’d like to see, and we’ll help plan your trip.', ctaButton: 'Contact us' },
+  ka: { eyebrow: 'დავიწყოთ საუბარი', title: <>ერთად დავგეგმოთ შენი მოგზაურობა <span>საქართველოში</span>.</>, intro: 'მოგვიყევი, როგორი მოგზაურობა გინდა. შენი ინტერესებისა და დროის გათვალისწინებით მარშრუტს ერთად შევადგენთ.', asideTitle: 'კარგი მოგზაურობა საუბრით იწყება.', asideText: 'მოგვწერე მოგზაურობის თარიღები, მგზავრების რაოდენობა და შენი ინტერესები.', response: 'ინდივიდუალური დაგეგმვა · ადგილობრივი გიდები · მოქნილი მარშრუტები', formTitle: 'მოგვიყევი შენი მოგზაურობის შესახებ', name: 'შენი სახელი', email: 'ელფოსტის მისამართი', dates: 'სასურველი თარიღები', message: 'რისი ნახვა ან გამოცდა გინდა?', send: 'მოთხოვნის შენახვა', saved: 'მოთხოვნა ამ ბრაუზერში შეინახა. ის ჯერ არ გაგზავნილა.', details: ['WhatsApp', 'ტელეფონი', 'ელფოსტა', 'მისამართი'], missingDetails: 'დაამატე დეტალები', ctaTitle: <>გინდა, <span>საქართველო</span> ახალი თვალით დაინახო?</>, ctaText: 'გვითხარი, რისი ნახვა გინდა. მარშრუტს ერთად შევადგენთ.', ctaButton: 'დაგვიკავშირდი' },
+  ru: { eyebrow: 'Начнём разговор', title: <>Давайте спланируем поездку в <span>Грузию</span>.</>, intro: 'Расскажите, каким вы видите путешествие. Мы подберём маршрут и учтём ваши пожелания.', asideTitle: 'Продуманная поездка начинается с настоящего разговора.', asideText: 'Укажите даты поездки, количество участников и ваши интересы.', response: 'Индивидуальный подход · Местные гиды · Гибкие маршруты', formTitle: 'Расскажите о вашей поездке', name: 'Ваше имя', email: 'Электронная почта', dates: 'Желаемые даты', message: 'Что вы хотите увидеть и почувствовать?', send: 'Сохранить запрос', saved: 'Запрос сохранён в этом браузере. Он ещё не отправлен.', details: ['WhatsApp', 'Телефон', 'Эл. почта', 'Адрес'], missingDetails: 'Добавьте данные', ctaTitle: <>Хотите увидеть <span>Грузию</span> иначе?</>, ctaText: 'Расскажите о своей мечте — и мы поможем проложить путь.', ctaButton: 'Связаться с нами' },
+  ar: { eyebrow: 'لنبدأ محادثة', title: <>لنخطّط معًا لرحلتك إلى <span>جورجيا</span>.</>, intro: 'أخبرنا عن الرحلة التي تريدها. سنساعدك في اختيار مسار يناسب وقتك واهتماماتك.', asideTitle: 'الرحلة المدروسة تبدأ بمحادثة حقيقية.', asideText: 'شاركنا الأساسيات وسنجد أفضل نقطة للبدء معاً.', response: 'تخطيط حسب رغبتك · مرشدون محليون · مسارات مرنة', formTitle: 'أخبرنا عن رحلتك', name: 'اسمك', email: 'البريد الإلكتروني', dates: 'التواريخ المفضلة', message: 'ما التجربة التي ترغب بها؟', send: 'حفظ الطلب', saved: 'حُفظ طلبك في هذا المتصفح ولم يُرسل بعد.', details: ['واتساب', 'الهاتف', 'البريد الإلكتروني', 'العنوان'], missingDetails: 'أضف بياناتك', ctaTitle: <>هل تريد رؤية <span>جورجيا</span> بطريقة مختلفة؟</>, ctaText: 'أخبرنا بما تحلم به وسنساعدك في رسم الطريق.', ctaButton: 'تواصل معنا' },
+}
+const contactDetails = [
+  { value: '+995 593 527 724', href: 'https://wa.me/995593527724', external: true },
+  { value: '+995 593 527 724', href: 'tel:+995593527724' },
+  { value: 'geotravelsgeo@gmail.com', href: 'mailto:geotravelsgeo@gmail.com' },
+  { value: '12 Tsereteli Str., Kutaisi, Georgia', href: 'http://maps.google.com/?q=42.268949,42.704097', external: true },
+]
+const vehiclePageLabels = {
+  en: { eyebrow: 'Travel your way', title: <>Choose your <span>ride</span>.</>, intro: 'Find a vehicle for city trips or mountain drives.', city: 'City', brand: 'Brand', color: 'Color', allCities: 'All cities', allBrands: 'All brands', allColors: 'All colors', available: 'available vehicles', empty: 'No vehicles match your filters.', seats: 'seats', perDay: '/ day', request: 'Request a vehicle', cities: { tbilisi: 'Tbilisi', batumi: 'Batumi', kutaisi: 'Kutaisi' }, colors: { black: 'Black', white: 'White', silver: 'Silver', red: 'Red' } },
+  ka: { eyebrow: 'იმოგზაურე შენებურად', title: <>აირჩიე შენი <span>მანქანა</span>.</>, intro: 'სანდო ტრანსპორტი ნებისმიერი მარშრუტისთვის — ქალაქიდან მთის გზებამდე.', city: 'ქალაქი', brand: 'ბრენდი', color: 'ფერი', allCities: 'ყველა ქალაქი', allBrands: 'ყველა ბრენდი', allColors: 'ყველა ფერი', available: 'მანქანა ხელმისაწვდომია', empty: 'ამ კრიტერიუმებით მანქანა ვერ მოიძებნა.', seats: 'ადგილი', perDay: '/ დღე', request: 'მანქანის დაჯავშნა', cities: { tbilisi: 'თბილისი', batumi: 'ბათუმი', kutaisi: 'ქუთაისი' }, colors: { black: 'შავი', white: 'თეთრი', silver: 'ვერცხლისფერი', red: 'წითელი' } },
+  ru: { eyebrow: 'Путешествуйте по-своему', title: <>Выберите свой <span>автомобиль</span>.</>, intro: 'Надёжный транспорт для любого маршрута — от города до горных дорог.', city: 'Город', brand: 'Марка', color: 'Цвет', allCities: 'Все города', allBrands: 'Все марки', allColors: 'Все цвета', available: 'автомобилей доступно', empty: 'По заданным параметрам автомобили не найдены.', seats: 'мест', perDay: '/ день', request: 'Забронировать авто', cities: { tbilisi: 'Тбилиси', batumi: 'Батуми', kutaisi: 'Кутаиси' }, colors: { black: 'Чёрный', white: 'Белый', silver: 'Серебристый', red: 'Красный' } },
+  ar: { eyebrow: 'سافر بطريقتك', title: <>اختر <span>سيارتك</span>.</>, intro: 'نقل موثوق لكل مسار، من شوارع المدينة إلى طرق الجبال.', city: 'المدينة', brand: 'العلامة', color: 'اللون', allCities: 'كل المدن', allBrands: 'كل العلامات', allColors: 'كل الألوان', available: 'سيارات متاحة', empty: 'لا توجد سيارات تطابق هذه التصفية حالياً.', seats: 'مقاعد', perDay: '/ يوم', request: 'اطلب السيارة', cities: { tbilisi: 'تبليسي', batumi: 'باتومي', kutaisi: 'كوتايسي' }, colors: { black: 'أسود', white: 'أبيض', silver: 'فضي', red: 'أحمر' } },
+}
+const seedVehicles = []
+const tourImages = [
+  'https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=1200&q=82&fm=webp',
+  'https://images.unsplash.com/photo-1596395819057-e37f55a85103?auto=format&fit=crop&w=1200&q=82&fm=webp',
+  'https://images.unsplash.com/photo-1551041777-ed277775d3e4?auto=format&fit=crop&w=1200&q=82&fm=webp',
+]
+const blankTour = () => ({ price: '', status: 'გამოქვეყნებული', people: '2', guides: '1', vehicle: 'car', hotel: false, image: '', translations: Object.fromEntries(languageOptions.map(([code]) => [code, { title: '', duration: '', description: '', location: '' }])) })
+const blankHotel = () => ({ price: '', status: 'გამოქვეყნებული', stars: '4', rooms: '12', image: '', translations: Object.fromEntries(languageOptions.map(([code]) => [code, { title: '', description: '', location: '' }])) })
+const blankVehicle = () => ({ brand: '', model: '', city: 'tbilisi', color: 'black', seats: '4', price: '', image: '' })
+// A very small pointer pull gives catalogue cards a tactile response without feeling game-like.
+const magneticCardMotion = {
+  onMouseMove: (event) => {
+    const bounds = event.currentTarget.getBoundingClientRect()
+    const x = (event.clientX - bounds.left) / bounds.width
+    const y = (event.clientY - bounds.top) / bounds.height
+    event.currentTarget.style.setProperty('--magnetic-x', `${(x - .5) * 14}px`)
+    event.currentTarget.style.setProperty('--magnetic-y', `${(y - .5) * 14}px`)
+    event.currentTarget.style.setProperty('--magnetic-tilt-x', `${(y - .5) * -4.4}deg`)
+    event.currentTarget.style.setProperty('--magnetic-tilt-y', `${(x - .5) * 4.4}deg`)
+    event.currentTarget.classList.add('is-magnetic')
+  },
+  onMouseLeave: (event) => {
+    event.currentTarget.classList.remove('is-magnetic')
+    event.currentTarget.style.removeProperty('--magnetic-x')
+    event.currentTarget.style.removeProperty('--magnetic-y')
+    event.currentTarget.style.removeProperty('--magnetic-tilt-x')
+    event.currentTarget.style.removeProperty('--magnetic-tilt-y')
+  },
+}
+const normalizeTour = (tour) => {
+  const vehicle = tour.vehicle === false || tour.vehicle === '' ? '' : tour.vehicle === true || tour.vehicle === undefined ? 'car' : tour.vehicle
+  const english = tour.translations?.en ?? { title: tour.title || '', duration: tour.duration || '', description: '', location: '' }
+  return { people: '2', guides: '1', hotel: false, image: '', ...tour, vehicle, translations: Object.fromEntries(languageOptions.map(([code]) => [code, { ...english, ...tour.translations?.[code] }])) }
+}
+const normalizeHotel = (hotel) => ({ price: '', status: 'გამოქვეყნებული', stars: '4', rooms: '12', image: '', ...hotel, translations: hotel.translations ?? Object.fromEntries(languageOptions.map(([code]) => [code, { title: hotel.title || '', description: '', location: '' }])) })
+const normalizeVehicle = (vehicle) => ({ brand: '', model: '', city: 'tbilisi', color: 'black', seats: '4', price: '', image: '', ...vehicle })
+
+const languageOptions = [
+  ['en', 'English'], ['ka', 'ქართული'], ['ru', 'Русский'], ['ar', 'العربية'],
+]
+
+const legacyImageBase = {
+  hotels: 'https://geotravels.ge/images/hotels/',
+  gallery: 'https://geotravels.ge/images/galery/',
+}
+
+// Read the previous public catalogue at request time. Nothing from its listings is copied into this project.
+const loadLegacyCatalogue = async (resource) => {
+  const response = await fetch(`/api/legacy-catalogue?resource=${encodeURIComponent(resource)}`)
+  const payload = await response.json()
+  if (!response.ok) throw new Error(payload.error || 'Legacy catalogue is unavailable.')
+  return payload.data
+}
+
+const importLegacyHotel = (record) => ({
+  id: 800000 + Number(record.id),
+  legacyId: String(record.id),
+  legacySource: 'geotravels.ge',
+  price: '',
+  stars: '',
+  rooms: '',
+  status: 'გამოქვეყნებული',
+  image: record.img ? `${legacyImageBase.hotels}${encodeURIComponent(record.img)}` : '',
+  bookingUrl: record.link || '',
+  translations: Object.fromEntries(languageOptions.map(([code]) => [code, {
+    title: record.name || '',
+    description: '',
+    location: record.address || '',
+  }])),
+})
+
+// Fresh source imagery and links win, while dashboard edits such as translations and optional pricing stay intact.
+const mergeLegacyHotels = (current, records) => {
+  const imported = records.map(importLegacyHotel)
+  const manual = current.filter((hotel) => hotel.legacySource !== 'geotravels.ge')
+  const refreshed = imported.map((incoming) => {
+    const existing = current.find((hotel) => hotel.legacySource === 'geotravels.ge' && hotel.legacyId === incoming.legacyId)
+    return existing ? { ...incoming, ...existing, image: incoming.image, bookingUrl: incoming.bookingUrl, translations: existing.translations || incoming.translations } : incoming
+  })
+  return [...manual, ...refreshed]
+}
+
+// Vehicle labels stay consistent across the admin preview and the public catalogue.
+const vehicleTypes = {
+  car: { en: 'Car', ka: 'მანქანა', ru: 'машина', ar: 'سيارة' },
+  suv: { en: 'SUV', ka: 'ჯიპი', ru: 'внедорожник', ar: 'سيارة دفع رباعي' },
+  minivan: { en: 'Minivan', ka: 'მინივენი', ru: 'минивэн', ar: 'ميني فان' },
+  bus: { en: 'Bus', ka: 'ავტობუსი', ru: 'автобус', ar: 'حافلة' },
+}
+// Each page mount picks its artwork once. Language changes and data loads keep it stable.
+function PageView({ children }) {
+  const [art] = useState(() => Math.floor(Math.random() * 3) + 1)
+  return <div className="page-view" style={{ '--header-art': `url("/hero/hero${art}.png")` }}>{children}</div>
+}
+
+const defaultSiteContent = {
+  version: 2,
+  appearance: { accent: '#f70826', background: '#141414', heroScale: 100, heroImage: '', images: {}, imageCrops: {}, sectionStyles: {} }, customSections: [],
+  languages: {
+    en: { heroLead: 'Start your journey', heroCountry: 'through Georgia today!', discoverAccent: 'Georgia', discoverRest: 'Beyond expectations', discoverDescription: 'Discover places worth getting lost in.', aboutBefore: 'Welcome to', aboutGeorgia: 'Georgia', aboutAfter: 'for an unforgettable', aboutTrip: 'trip.' },
+    ka: { heroLead: 'დაიწყე მოგზაურობა', heroCountry: 'საქართველოში დღესვე!', discoverAccent: 'საქართველო', discoverRest: 'მოლოდინს მიღმა', discoverDescription: 'აღმოაჩინე ადგილები, სადაც დაბრუნება მოგინდება.', aboutBefore: 'აღმოაჩინე', aboutGeorgia: 'საქართველო', aboutAfter: 'ჩვენთან ერთად', aboutTrip: '.' },
+    ru: { heroLead: 'Начните путешествие', heroCountry: 'по Грузии сегодня!', discoverAccent: 'Грузия', discoverRest: 'Больше, чем вы ожидаете', discoverDescription: 'Откройте для себя места, куда захочется вернуться.', aboutBefore: 'Откройте для себя', aboutGeorgia: 'Грузию', aboutAfter: 'вместе', aboutTrip: 'с нами.' },
+    ar: { heroLead: 'ابدأ رحلتك في', heroCountry: 'جورجيا اليوم!', discoverAccent: 'جورجيا', discoverRest: 'أجمل مما تتخيّل', discoverDescription: 'اكتشف أماكن ستودّ العودة إليها.', aboutBefore: 'اكتشف', aboutGeorgia: 'جورجيا', aboutAfter: 'في رحلة', aboutTrip: 'لا تُنسى.' },
+  },
+}
+// Merge new appearance fields into previously saved local content without discarding edits.
+// Update only unchanged defaults in existing browser saves. Keep custom translations.
+const previousCopy = {
+  "en": {
+    "aboutIntro": "Visit the most beautiful corners of Georgia, from Kazbegi and Imereti to Adjara. Enjoy the journey and make it one to remember.",
+    "aboutText": "GeoTravels creates individual and group tours around Georgia. We make every journey comfortable, personal, and full of lasting impressions.",
+    "service0Description": "Thoughtfully planned trips across Georgia, made around your pace and interests.",
+    "service1Description": "Comfortable stays selected to fit your route, style, and budget.",
+    "service2Description": "Knowledgeable guides who make each destination feel more personal.",
+    "service3Description": "Memorable celebrations and gatherings, organised from start to finish.",
+    "heroLead": "start your Georgian",
+    "heroCountry": "travel journey today!"
+  },
+  "ka": {
+    "aboutIntro": "აღმოაჩინე საქართველოს ულამაზესი კუთხეები — ყაზბეგიდან კახეთამდე და აჭარამდე.",
+    "aboutText": "GeoTravels გთავაზობთ ინდივიდუალურ და ჯგუფურ ტურებს საქართველოში. ჩვენ ვიზრუნებთ კომფორტულ, პერსონალურ და დაუვიწყარ მოგზაურობაზე.",
+    "service1Description": "კომფორტული განთავსება შენი მარშრუტისა და ბიუჯეტისთვის.",
+    "service2Description": "გაიცანი ადგილები ადამიანებთან ერთად, რომლებსაც ისინი ყველაზე კარგად იციან.",
+    "service3Description": "შენი ღონისძიების ყველა დეტალს თავიდან ბოლომდე მოვუვლით.",
+    "discoverDescription": "იპოვე ადგილები, სადაც დაკარგვა გინდება."
+  },
+  "ru": {
+    "aboutText": "GeoTravels организует индивидуальные и групповые туры по Грузии. Мы делаем каждую поездку комфортной, личной и запоминающейся.",
+    "service0Description": "Маршруты по Грузии, созданные под ваш темп и интересы.",
+    "service3Title": "Планирование событий",
+    "service3Description": "Организуем важные события от идеи до последней детали.",
+    "discoverRest": "за пределами ожиданий",
+    "discoverDescription": "Откройте места, где хочется потеряться.",
+    "aboutBefore": "Добро пожаловать в",
+    "aboutAfter": "для незабываемого",
+    "aboutTrip": "путешествия."
+  },
+  "ar": {
+    "aboutIntro": "اكتشف أجمل زوايا جورجيا، من كازبيجي وإيميريتي إلى أدجارا.",
+    "aboutText": "تنظم GeoTravels رحلات فردية وجماعية في جورجيا. نجعل كل رحلة مريحة وشخصية ولا تُنسى.",
+    "service0Description": "رحلات في جورجيا مصممة حسب إيقاعك واهتماماتك.",
+    "service2Title": "أدلاء محليون",
+    "service3Description": "ننظم الفعاليات والتفاصيل الصغيرة من البداية للنهاية.",
+    "discoverRest": "تتجاوز التوقعات",
+    "discoverDescription": "اكتشف أماكن تستحق أن تضل طريقك فيها.",
+    "aboutBefore": "مرحباً بكم في",
+    "aboutAfter": "من أجل رحلة"
+  }
+}
+function editedFields(code, saved = {}) {
+  return Object.fromEntries(Object.entries(saved).filter(([key, value]) =>
+    previousCopy[code]?.[key] !== value))
+}
+
+const normalizeSiteContent = (value) => value?.version === 2 ? { ...defaultSiteContent, ...value, appearance: { ...defaultSiteContent.appearance, ...value.appearance, background: !value.appearance?.background || value.appearance.background === '#f4f5f6' ? defaultSiteContent.appearance.background : value.appearance.background, images: { ...defaultSiteContent.appearance.images, ...value.appearance?.images }, imageCrops: { ...defaultSiteContent.appearance.imageCrops, ...value.appearance?.imageCrops }, sectionStyles: { ...defaultSiteContent.appearance.sectionStyles, ...value.appearance?.sectionStyles } }, customSections: value.customSections ?? [], languages: Object.fromEntries(Object.entries(defaultSiteContent.languages).map(([code, defaults]) => [code, { ...defaults, ...editableSectionDefaults[code], ...editedFields(code, value.languages?.[code]) }])) } : { ...defaultSiteContent, languages: Object.fromEntries(Object.entries(defaultSiteContent.languages).map(([code, defaults]) => [code, { ...defaults, ...editableSectionDefaults[code] }])) }
+
+function buildPublicUi(language, editableCopy) {
+  const base = publicTranslations[language] ?? publicTranslations.en
+  const copy = { ...editableSectionDefaults[language], ...editableCopy }
+  return {
+    ...base,
+    aboutLabel: copy.aboutLabel,
+    aboutIntro: copy.aboutIntro,
+    aboutText: copy.aboutText,
+    servicesLead: copy.servicesLead,
+    servicesAccent: copy.servicesAccent,
+    servicesTail: copy.servicesTail,
+    servicesHeading: <>{copy.servicesLead}<span>{copy.servicesAccent}</span>{copy.servicesTail}</>,
+    services: base.services.map(([, , icon], index) => [copy[`service${index}Title`], copy[`service${index}Description`], icon]),
+  }
+}
+
+function useStoredState(key, initialValue) {
+  const [value, setValue] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(key)) ?? initialValue } catch { return initialValue }
+  })
+  useEffect(() => { localStorage.setItem(key, JSON.stringify(value)) }, [key, value])
+  return [value, setValue]
+}
+
+// The dashboard chart is derived from saved bookings rather than presentation-only demo bars.
+function BookingActivityChart({ bookings }) {
+  const recent = bookings.slice(-7)
+  const series = Array.from({ length: 7 }, (_, index) => recent[index - (7 - recent.length)] ?? null)
+  const peak = Math.max(1, ...series.map((booking) => Number(booking?.value || 0)))
+  return <section className="admin-card activity-card"><p className="eyebrow">მიმდინარე მონაცემები</p><h2>ჯავშნების აქტივობა</h2><div className="activity-chart" aria-label="Booking value chart">{series.map((booking, index) => { const value = Number(booking?.value || 0); const height = value ? Math.max(10, Math.round((value / peak) * 100)) : 4; return <i key={`${booking?.id ?? 'empty'}-${index}`} className={value && value === peak ? 'is-peak' : ''} style={{ height: `${height}%` }} title={booking ? `₾${value}` : '₾0'} /> })}</div><div className="activity-labels">{series.map((booking, index) => <span key={`${booking?.id ?? 'empty'}-${index}`}>{booking?.date?.slice(0, 7) || '—'}</span>)}</div><p className="activity-note">{bookings.length ? <><b>{bookings.length}</b> ჯავშანი გაქვთ შენახული პანელში.</> : 'ჯერ ჯავშნები არ არის დამატებული.'}</p></section>
+}
+
+function AdminPanel({ user, logout }) {
+  const [section, setSection] = useState('მიმოხილვა')
+  const [bookings, setBookings] = useStoredState('geotravels-bookings', seedBookings)
+  const [tours, setTours] = useStoredState('geotravels-tours', seedTours)
+  const [hotels, setHotels] = useStoredState('geotravels-hotels', seedHotels)
+  const [vehicles, setVehicles] = useStoredState('geotravels-vehicles', seedVehicles)
+  const [savedContent, setContent] = useStoredState('geotravels-content', defaultSiteContent)
+  const content = normalizeSiteContent(savedContent)
+  const [editLanguage, setEditLanguage] = useState('ka')
+  const [showTourForm, setShowTourForm] = useState(false)
+  const [tourLanguage, setTourLanguage] = useState('ka')
+  const [tourDraft, setTourDraft] = useState(blankTour)
+  const [editingTourId, setEditingTourId] = useState(null)
+  const [showHotelForm, setShowHotelForm] = useState(false)
+  const [hotelLanguage, setHotelLanguage] = useState('ka')
+  const [hotelDraft, setHotelDraft] = useState(blankHotel)
+  const [editingHotelId, setEditingHotelId] = useState(null)
+  const [hotelImporting, setHotelImporting] = useState(false)
+  const [hotelImportError, setHotelImportError] = useState('')
+  const [legacyHotelsImporting, setLegacyHotelsImporting] = useState(false)
+  const [legacyHotelsError, setLegacyHotelsError] = useState('')
+  const [showVehicleForm, setShowVehicleForm] = useState(false)
+  const [vehicleDraft, setVehicleDraft] = useState(blankVehicle)
+  const [editingVehicleId, setEditingVehicleId] = useState(null)
+  const [showBookingForm, setShowBookingForm] = useState(false)
+  const [search, setSearch] = useState('')
+  useEffect(() => {
+    if (localStorage.getItem('geotravels-demo-bookings-removed')) return
+    setBookings((items) => items.filter((booking) => Number(booking.id) > 10))
+    localStorage.setItem('geotravels-demo-bookings-removed', 'true')
+  }, [setBookings])
+  useEffect(() => {
+    if (localStorage.getItem('geotravels-old-tours-v2')) return
+    setTours((items) => [...items.filter((tour) => Number(tour.id) > 10 && !seedTours.some((imported) => imported.id === tour.id)), ...seedTours])
+    localStorage.setItem('geotravels-old-tours-v2', 'true')
+  }, [setTours])
+  const managedBookings = bookings.filter((booking) => Number(booking.id) > 10)
+  const confirmed = managedBookings.filter((booking) => booking.status === 'დადასტურებული')
+  const revenue = confirmed.reduce((total, booking) => total + Number(booking.value || 0), 0)
+  // Earlier builds included demonstration records with tiny IDs; catalogues now show only managed content.
+  const managedTours = tours.filter((tour) => Number(tour.id) > 10)
+  const managedHotels = hotels.filter((hotel) => Number(hotel.id) > 10)
+  const approve = (id) => setBookings((items) => items.map((booking) => booking.id === id ? { ...booking, status: 'დადასტურებული' } : booking))
+  const deleteTour = (id) => setTours((items) => items.filter((tour) => tour.id !== id))
+  const deleteHotel = (id) => setHotels((items) => items.filter((hotel) => hotel.id !== id))
+  const deleteVehicle = (id) => setVehicles((items) => items.filter((vehicle) => vehicle.id !== id))
+  const openNewTour = () => { setEditingTourId(null); setTourLanguage('ka'); setTourDraft(blankTour()); setShowTourForm(true) }
+  const openTourEditor = (tour) => { setEditingTourId(tour.id); setTourLanguage('ka'); setTourDraft(normalizeTour(tour)); setShowTourForm(true) }
+  const openNewHotel = () => { setEditingHotelId(null); setHotelLanguage('ka'); setHotelDraft(blankHotel()); setShowHotelForm(true) }
+  const openHotelEditor = (hotel) => { setEditingHotelId(hotel.id); setHotelLanguage('ka'); setHotelDraft(normalizeHotel(hotel)); setShowHotelForm(true) }
+  const openNewVehicle = () => { setEditingVehicleId(null); setVehicleDraft(blankVehicle()); setShowVehicleForm(true) }
+  const openVehicleEditor = (vehicle) => { setEditingVehicleId(vehicle.id); setVehicleDraft(normalizeVehicle(vehicle)); setShowVehicleForm(true) }
+  const saveTour = (event) => {
+    event.preventDefault()
+    const savedTour = { ...tourDraft, id: editingTourId ?? Date.now(), price: Number(tourDraft.price), translations: tourDraft.translations }
+    setTours((items) => editingTourId ? items.map((tour) => tour.id === editingTourId ? savedTour : tour) : [...items, savedTour])
+    setShowTourForm(false)
+    setEditingTourId(null)
+    setTourDraft(blankTour())
+  }
+  const updateTourDraft = (field, value) => setTourDraft((tour) => ({ ...tour, translations: { ...tour.translations, [tourLanguage]: { ...tour.translations[tourLanguage], [field]: value } } }))
+  const saveHotel = (event) => { event.preventDefault(); const savedHotel = { ...hotelDraft, id: editingHotelId ?? Date.now(), price: Number(hotelDraft.price), translations: hotelDraft.translations }; setHotels((items) => editingHotelId ? items.map((hotel) => hotel.id === editingHotelId ? savedHotel : hotel) : [...items, savedHotel]); setShowHotelForm(false); setEditingHotelId(null); setHotelDraft(blankHotel()) }
+  const updateHotelDraft = (field, value) => setHotelDraft((hotel) => ({ ...hotel, translations: { ...hotel.translations, [hotelLanguage]: { ...hotel.translations[hotelLanguage], [field]: value } } }))
+  const refreshLegacyHotels = async () => {
+    setLegacyHotelsImporting(true)
+    setLegacyHotelsError('')
+    try {
+      const records = await loadLegacyCatalogue('hotels')
+      if (!Array.isArray(records)) throw new Error('სასტუმროების მონაცემები ვერ მოიძებნა.')
+      setHotels((current) => mergeLegacyHotels(current, records))
+    } catch (error) {
+      setLegacyHotelsError(error instanceof Error ? error.message : 'იმპორტი ვერ მოხერხდა.')
+    } finally {
+      setLegacyHotelsImporting(false)
+    }
+  }
+  const importBookingHotel = async () => {
+    const link = hotelDraft.bookingUrl?.trim()
+    if (!link) { setHotelImportError('ჩასვი Booking.com-ის ან Hotels.com-ის ბმული.'); return }
+    let bookingUrl
+    try { bookingUrl = new URL(link) } catch { setHotelImportError('ბმული არასწორია.'); return }
+    const supportedSource = ['booking.com', 'hotels.com'].some((host) => bookingUrl.hostname === host || bookingUrl.hostname.endsWith(`.${host}`))
+    if (!supportedSource) { setHotelImportError('გამოიყენე Booking.com-ის ან Hotels.com-ის ბმული.'); return }
+    setHotelImporting(true); setHotelImportError('')
+    try {
+      const response = await fetch(`/api/hotel-import?url=${encodeURIComponent(bookingUrl.href)}`)
+      const payload = await response.json()
+      if (!response.ok) throw new Error(payload.error || 'ინფორმაციის იმპორტი ვერ მოხერხდა.')
+      const html = payload.html
+      const documentData = new DOMParser().parseFromString(html, 'text/html')
+      const meta = (key) => documentData.querySelector(`meta[property="${key}"], meta[name="${key}"]`)?.getAttribute('content')?.trim() || ''
+      const schema = [...documentData.querySelectorAll('script[type="application/ld+json"]')].flatMap((script) => { try { const data = JSON.parse(script.textContent || '{}'); return Array.isArray(data) ? data : data['@graph'] || [data] } catch { return [] } }).find((item) => item?.['@type'] === 'Hotel' || item?.['@type']?.includes?.('Hotel')) || {}
+      const title = (schema.name || meta('og:title') || documentData.title || '').replace(/\s*[|–-]\s*(Booking|Hotels)\.com.*$/i, '').trim()
+      const description = schema.description || meta('og:description') || meta('description')
+      const location = schema.address?.addressLocality || schema.address?.addressRegion || ''
+      const rating = String(schema.starRating?.ratingValue || '').match(/[1-5]/)?.[0]
+      const image = Array.isArray(schema.image) ? schema.image[0] : schema.image || meta('og:image')
+      if (!title && !description && !image) throw new Error('no metadata')
+      setHotelDraft((hotel) => ({ ...hotel, bookingUrl: bookingUrl.href, stars: rating || hotel.stars, image: image || hotel.image, translations: Object.fromEntries(languageOptions.map(([code]) => [code, { ...hotel.translations[code], title: title || hotel.translations[code].title, location: location || hotel.translations[code].location, description: description || hotel.translations[code].description }])) }))
+    } catch (error) { setHotelImportError(error instanceof Error ? error.message : 'ინფორმაციის იმპორტი ვერ მოხერხდა.') } finally { setHotelImporting(false) }
+  }
+  const saveVehicle = (event) => { event.preventDefault(); const savedVehicle = { ...vehicleDraft, id: editingVehicleId ?? Date.now(), seats: Number(vehicleDraft.seats), price: Number(vehicleDraft.price) }; setVehicles((items) => editingVehicleId ? items.map((vehicle) => vehicle.id === editingVehicleId ? savedVehicle : vehicle) : [...items, savedVehicle]); setShowVehicleForm(false); setEditingVehicleId(null); setVehicleDraft(blankVehicle()) }
+  // Resize uploaded photos before saving to local storage so tours stay lightweight.
+  const uploadTourImage = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      const image = new Image()
+      image.onload = () => {
+        const scale = Math.min(1, 1400 / Math.max(image.width, image.height))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(image.width * scale)
+        canvas.height = Math.round(image.height * scale)
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+        setTourDraft((tour) => ({ ...tour, image: canvas.toDataURL('image/webp', .82) }))
+      }
+      image.src = String(reader.result)
+    }
+    reader.readAsDataURL(file)
+  }
+  const uploadHotelImage = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => { const image = new Image(); image.onload = () => { const scale = Math.min(1, 1400 / Math.max(image.width, image.height)); const canvas = document.createElement('canvas'); canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale); canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height); setHotelDraft((hotel) => ({ ...hotel, image: canvas.toDataURL('image/webp', .82) })) }; image.src = String(reader.result) }
+    reader.readAsDataURL(file)
+  }
+  const uploadVehicleImage = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => { const image = new Image(); image.onload = () => { const scale = Math.min(1, 1400 / Math.max(image.width, image.height)); const canvas = document.createElement('canvas'); canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale); canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height); setVehicleDraft((vehicle) => ({ ...vehicle, image: canvas.toDataURL('image/webp', .82) })) }; image.src = String(reader.result) }
+    reader.readAsDataURL(file)
+  }
+  const createBooking = (event) => { event.preventDefault(); const form = new FormData(event.currentTarget); setBookings((items) => [...items, { id: Date.now(), guest: form.get('guest'), trip: form.get('trip'), date: form.get('date'), value: Number(form.get('value')), status: 'ახალი' }]); setShowBookingForm(false); event.currentTarget.reset() }
+  const filteredBookings = managedBookings.filter((booking) => `${booking.guest} ${booking.trip}`.toLowerCase().includes(search.toLowerCase()))
+  const updateLocale = (field, value) => setContent((current) => ({ ...normalizeSiteContent(current), languages: { ...normalizeSiteContent(current).languages, [editLanguage]: { ...normalizeSiteContent(current).languages[editLanguage], [field]: value } } }))
+  const updateAppearance = (field, value) => setContent((current) => ({ ...normalizeSiteContent(current), appearance: { ...normalizeSiteContent(current).appearance, [field]: value } }))
+  // Per-section layout settings are kept with the site content, so canvas edits are reflected publicly.
+  const updateSectionStyle = (id, field, value) => setContent((current) => { const next = normalizeSiteContent(current); return { ...next, appearance: { ...next.appearance, sectionStyles: { ...next.appearance.sectionStyles, [id]: { ...next.appearance.sectionStyles[id], [field]: value } } } } })
+  const updateImageCrop = (id, field, value) => setContent((current) => { const next = normalizeSiteContent(current); return { ...next, appearance: { ...next.appearance, imageCrops: { ...next.appearance.imageCrops, [id]: { ...next.appearance.imageCrops[id], [field]: Number(value) } } } } })
+  const updateContentImage = (id, image) => setContent((current) => { const next = normalizeSiteContent(current); return { ...next, appearance: { ...next.appearance, images: { ...next.appearance.images, [id]: image } } } })
+  const addCustomSection = () => {
+    const id = Date.now()
+    setContent((current) => ({ ...normalizeSiteContent(current), customSections: [...normalizeSiteContent(current).customSections, { id, image: '', translations: Object.fromEntries(languageOptions.map(([code]) => [code, { eyebrow: 'GeoTravels', title: '', description: '', action: '' }])) }] }))
+    return id
+  }
+  const updateCustomSection = (id, field, value) => setContent((current) => ({ ...normalizeSiteContent(current), customSections: normalizeSiteContent(current).customSections.map((section) => section.id === id ? field === 'image' ? { ...section, image: value } : { ...section, translations: { ...section.translations, [editLanguage]: { ...section.translations[editLanguage], [field]: value } } } : section) }))
+  const updateCustomSectionImage = (id, image) => setContent((current) => ({ ...normalizeSiteContent(current), customSections: normalizeSiteContent(current).customSections.map((section) => section.id === id ? { ...section, image } : section) }))
+  const removeCustomSection = (id) => setContent((current) => ({ ...normalizeSiteContent(current), customSections: normalizeSiteContent(current).customSections.filter((section) => section.id !== id) }))
+  const moveCustomSection = (id, direction) => setContent((current) => { const next = [...normalizeSiteContent(current).customSections]; const index = next.findIndex((section) => section.id === id); const target = index + direction; if (index < 0 || target < 0 || target >= next.length) return current; [next[index], next[target]] = [next[target], next[index]]; return { ...normalizeSiteContent(current), customSections: next } })
+  // Hero uploads use the same lightweight, browser-local approach as tour photos.
+  const uploadHeroImage = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      const image = new Image()
+      image.onload = () => {
+        const scale = Math.min(1, 1800 / Math.max(image.width, image.height))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(image.width * scale)
+        canvas.height = Math.round(image.height * scale)
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+        updateAppearance('heroImage', canvas.toDataURL('image/webp', .84))
+      }
+      image.src = String(reader.result)
+    }
+    reader.readAsDataURL(file)
+  }
+  const uploadContentImage = (id, event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => { const image = new Image(); image.onload = () => { const scale = Math.min(1, 1800 / Math.max(image.width, image.height)); const canvas = document.createElement('canvas'); canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale); canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height); updateContentImage(id, canvas.toDataURL('image/webp', .84)) }; image.src = String(reader.result) }
+    reader.readAsDataURL(file)
+  }
+  const uploadCustomSectionImage = (id, event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => { const image = new Image(); image.onload = () => { const scale = Math.min(1, 1600 / Math.max(image.width, image.height)); const canvas = document.createElement('canvas'); canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale); canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height); updateCustomSectionImage(id, canvas.toDataURL('image/webp', .84)) }; image.src = String(reader.result) }
+    reader.readAsDataURL(file)
+  }
+  return <main className="admin-shell" lang="ka">
+    <aside className="admin-sidebar">
+      <a className="admin-brand" href="/"><img src="/icons/geotravels_logo.svg" alt="GeoTravels" /></a>
+      <p className="admin-kicker">ადმინისტრაციული პანელი</p>
+      <nav className="admin-nav" aria-label="Admin navigation">{adminNavigation.map((item) => <button key={item} className={section === item ? 'admin-nav-item active' : 'admin-nav-item'} onClick={() => setSection(item)}><span className="admin-nav-mark" />{item}</button>)}</nav>
+      <div className="admin-user"><span>GT</span><div><strong title={user.email}>{user.name}</strong><small>ადმინისტრატორი</small></div></div>
+      <button className="admin-ghost" onClick={logout}>გასვლა</button>
+    </aside>
+    <section className="admin-main">
+      <header className="admin-topbar"><div><p className="eyebrow">GeoTravels მართვა</p><h1>{section}<span>.</span></h1></div><div className="admin-actions"><a className="admin-ghost" href="/">საიტის ნახვა ↗</a><button className="admin-primary" onClick={section === 'სასტუმროები' ? openNewHotel : section === 'ტრანსპორტი' ? openNewVehicle : openNewTour}>{section === 'სასტუმროები' ? '+ სასტუმროს დამატება' : section === 'ტრანსპორტი' ? '+ მანქანის დამატება' : '+ ტურის შექმნა'}</button></div></header>
+      {section === 'მიმოხილვა' && <><div className="admin-metrics"><article><p>ახალი მოთხოვნები</p><strong>{managedBookings.filter((booking) => booking.status === 'ახალი').length}</strong><small>თქვენს პასუხს ელოდება</small></article><article><p>დადასტურებული ჯავშნები</p><strong>{confirmed.length}</strong><small>შენახული ჯავშნებიდან</small></article><article><p>ტურებიდან მიღებული შემოსავალი</p><strong>₾{revenue.toLocaleString()}</strong><small>დადასტურებული ჯავშნების ჯამი</small></article><article><p>გამოქვეყნებული ტურები</p><strong>{managedTours.filter((tour) => tour.status === 'გამოქვეყნებული').length}</strong><small>სულ {managedTours.length} შენახული</small></article></div><div className="admin-grid"><section className="admin-card booking-card"><div className="admin-card-title"><div><p className="eyebrow">ბოლო</p><h2>ჯავშნები</h2></div><button className="text-button" onClick={() => setSection('ჯავშნები')}>ყველას ნახვა</button></div><div className="booking-list">{managedBookings.length ? managedBookings.slice(-4).reverse().map((booking) => <div className="booking-row" key={booking.id}><div className="booking-avatar">{booking.guest.slice(0, 1)}</div><div className="booking-details"><strong>{booking.guest}</strong><span>{booking.trip} · {booking.date}</span></div><span className={`booking-status ${booking.status}`}>{booking.status}</span>{booking.status !== 'დადასტურებული' && <button className="approve-button" onClick={() => approve(booking.id)}>დადასტურება</button>}</div>) : <p className="admin-empty">ჯერ ჯავშნები არ არის დამატებული.</p>}</div></section><BookingActivityChart bookings={managedBookings} /></div></>}
+      {section === 'ჯავშნები' && <section className="admin-card admin-table"><div className="admin-card-title"><div><p className="eyebrow">მართვა</p><h2>ჯავშნები</h2></div><button className="admin-primary" onClick={() => setShowBookingForm(true)}>+ ჯავშნის დამატება</button></div><input className="admin-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="სტუმრის ან ტურის ძიება" /><div className="booking-list">{filteredBookings.map((booking) => <div className="booking-row" key={booking.id}><div className="booking-avatar">{booking.guest.slice(0, 1)}</div><div className="booking-details"><strong>{booking.guest}</strong><span>{booking.trip} · {booking.date} · ₾{booking.value}</span></div><span className={`booking-status ${booking.status}`}>{booking.status}</span>{booking.status !== 'დადასტურებული' && <button className="approve-button" onClick={() => approve(booking.id)}>დადასტურება</button>}</div>)}</div></section>}
+      {section === 'ტურები' && <section className="admin-card admin-table admin-catalogue"><div className="admin-card-title"><div><p className="eyebrow">კატალოგი</p><h2>ტურები</h2></div></div><div className="admin-listing-grid">{managedTours.length ? managedTours.map((rawTour, index) => { const tour = normalizeTour(rawTour); return <TourCard key={tour.id} tour={tour} language="ka" labels={tourPageLabels.ka} index={index} managementActions={<><button type="button" className="admin-card-edit" onClick={() => openTourEditor(tour)}>რედაქტირება</button><button type="button" className="admin-card-delete" onClick={() => deleteTour(tour.id)}>წაშლა</button></>} /> }) : <p className="admin-empty">ტურები ჯერ არ არის დამატებული.</p>}</div></section>}
+      {section === 'სასტუმროები' && <section className="admin-card admin-table admin-catalogue"><div className="admin-card-title"><div><p className="eyebrow">კატალოგი</p><h2>სასტუმროები</h2></div><div><button type="button" className="admin-ghost" onClick={refreshLegacyHotels} disabled={legacyHotelsImporting}>{legacyHotelsImporting ? 'იტვირთება…' : 'ძველი საიტიდან განახლება'}</button>{legacyHotelsError && <p className="admin-import-error">{legacyHotelsError}</p>}</div></div><div className="admin-listing-grid">{managedHotels.length ? managedHotels.map((rawHotel, index) => { const hotel = normalizeHotel(rawHotel); return <HotelCard key={hotel.id} hotel={hotel} language="ka" labels={hotelPageLabels.ka} index={index} managementActions={<><button type="button" className="admin-card-edit" onClick={() => openHotelEditor(hotel)}>რედაქტირება</button><button type="button" className="admin-card-delete" onClick={() => deleteHotel(hotel.id)}>წაშლა</button></>} /> }) : <p className="admin-empty">სასტუმროები ჯერ არ არის დამატებული.</p>}</div></section>}
+      {section === 'ტრანსპორტი' && <section className="admin-card admin-table admin-catalogue"><div className="admin-card-title"><div><p className="eyebrow">კატალოგი</p><h2>მანქანები</h2></div></div><div className="admin-listing-grid">{vehicles.length ? vehicles.map((rawVehicle) => { const vehicle = normalizeVehicle(rawVehicle); return <AdminVehicleCard key={vehicle.id} vehicle={vehicle} onEdit={() => openVehicleEditor(vehicle)} onDelete={() => deleteVehicle(vehicle.id)} /> }) : <p className="admin-empty">მანქანები ჯერ არ არის დამატებული.</p>}</div></section>}
+      {section === 'კონტენტი' && <ContentEditor content={content} language={editLanguage} languageOptions={languageOptions} ui={buildPublicUi(editLanguage, content.languages[editLanguage])} onLanguageChange={setEditLanguage} onLocaleChange={updateLocale} onAppearanceChange={updateAppearance} onHeroUpload={uploadHeroImage} onImageUpload={uploadContentImage} onImageCropChange={updateImageCrop} onSectionStyleChange={updateSectionStyle} onAddSection={addCustomSection} onUpdateSection={updateCustomSection} onRemoveSection={removeCustomSection} onMoveSection={moveCustomSection} onSectionImageUpload={uploadCustomSectionImage} />}
+      {section === 'პარამეტრები' && <section className="admin-card admin-content"><div><p className="eyebrow">ლოკალური სამუშაო სივრცე</p><h2>პანელის მონაცემები<span>.</span></h2><p>ჯავშნები, ტურები, სასტუმროები, ტრანსპორტი და კონტენტი ინახება ამ ბრაუზერში. გასუფთავება მხოლოდ ამ ლოკალურ მონაცემებს წაშლის.</p></div><button className="admin-ghost" onClick={() => { localStorage.removeItem('geotravels-bookings'); localStorage.removeItem('geotravels-tours'); localStorage.removeItem('geotravels-hotels'); localStorage.removeItem('geotravels-vehicles'); localStorage.removeItem('geotravels-content'); window.location.reload() }}>ლოკალური მონაცემების გასუფთავება</button></section>}
+      {(showTourForm || showBookingForm) && <div className={showTourForm ? 'admin-modal tour-editor-screen' : 'admin-modal'} onClick={() => { setShowTourForm(false); setShowBookingForm(false); setEditingTourId(null) }}><form className={showTourForm ? 'admin-modal-card tour-editor-modal' : 'admin-modal-card'} onClick={(event) => event.stopPropagation()} onSubmit={showTourForm ? saveTour : createBooking}><div className="admin-card-title"><div><p className="eyebrow">ტურების კატალოგი</p><h2>{showTourForm ? editingTourId ? 'ტურის რედაქტირება' : 'ტურის შექმნა' : 'ჯავშნის დამატება'}</h2></div><button type="button" className="text-button" onClick={() => { setShowTourForm(false); setShowBookingForm(false); setEditingTourId(null) }}>დახურვა</button></div>{showTourForm ? <div className="tour-editor-layout"><div className="tour-editor-fields"><div className="language-tabs">{languageOptions.map(([code, label]) => <button type="button" key={code} className={tourLanguage === code ? 'active' : ''} onClick={() => setTourLanguage(code)}>{label}</button>)}</div><label>ტურის სახელი<input value={tourDraft.translations[tourLanguage].title} onChange={(event) => updateTourDraft('title', event.target.value)} required={tourLanguage === 'ka'} /></label><label>რეგიონი<input value={tourDraft.translations[tourLanguage].location} onChange={(event) => updateTourDraft('location', event.target.value)} placeholder="მაგ., იმერეთი" /></label><div className="tour-editor-dual"><label>ხანგრძლივობა<input value={tourDraft.translations[tourLanguage].duration} onChange={(event) => updateTourDraft('duration', event.target.value)} required={tourLanguage === 'ka'} /></label><label>ადამიანები<input value={tourDraft.people} onChange={(event) => setTourDraft((tour) => ({ ...tour, people: event.target.value }))} type="number" min="1" /></label></div><label>აღწერა<textarea value={tourDraft.translations[tourLanguage].description} onChange={(event) => updateTourDraft('description', event.target.value)} /></label>
+      <label>მარშრუტი (თითოეული გაჩერება ახალ ხაზზე)<textarea value={tourDraft.translations[tourLanguage].route ?? ''} onChange={event => updateTourDraft('route', event.target.value)} /></label>
+      <label>დამატებითი ინფორმაცია (შეხვედრის ადგილი, კვება, ბილეთები)<textarea value={tourDraft.translations[tourLanguage].notes ?? ''} onChange={event => updateTourDraft('notes', event.target.value)} /></label><div className="tour-editor-dual"><label>ტრანსპორტი<select value={tourDraft.vehicle} onChange={(event) => setTourDraft((tour) => ({ ...tour, vehicle: event.target.value }))}><option value="">ტრანსპორტის გარეშე</option>{Object.entries(vehicleTypes).map(([type, copy]) => <option key={type} value={type}>{copy.ka}</option>)}</select></label><label>გიდების რაოდენობა<input value={tourDraft.guides} onChange={(event) => setTourDraft((tour) => ({ ...tour, guides: event.target.value }))} type="number" min="0" /></label></div><label className="hotel-toggle"><input type="checkbox" checked={tourDraft.hotel} onChange={(event) => setTourDraft((tour) => ({ ...tour, hotel: event.target.checked }))} /><span>სასტუმრო შედის ტურში</span></label><div className="tour-editor-dual"><label>ფასი (₾)<input value={tourDraft.price} onChange={(event) => setTourDraft((tour) => ({ ...tour, price: event.target.value }))} type="number" min="0" required /></label><label className="image-upload">ტურის ფოტო<input type="file" accept="image/*" onChange={uploadTourImage} /><span>ფაილის არჩევა</span></label></div><label>ან სურათის ბმული<input value={tourDraft.image.startsWith('data:') ? '' : tourDraft.image} onChange={(event) => setTourDraft((tour) => ({ ...tour, image: event.target.value }))} placeholder="https://..." /></label><button className="admin-primary">{editingTourId ? 'ცვლილებების შენახვა' : 'ტურის გამოქვეყნება'}</button></div><aside className="tour-live-preview"><div className="preview-heading"><p className="eyebrow">წინასწარი ნახვა</p><span>{languageOptions.find(([code]) => code === tourLanguage)?.[1]}</span></div><TourCard tour={tourDraft} language={tourLanguage} labels={tourPageLabels[tourLanguage]} preview /></aside></div> : <><label>სტუმრის სახელი<input name="guest" required /></label><label>ტური<input name="trip" required /></label><label>თარიღები<input name="date" placeholder="მაგ., 12–15 ივნისი" required /></label><label>ჯავშნის ღირებულება (₾)<input name="value" type="number" min="0" required /></label><button className="admin-primary">შენახვა</button></>}</form></div>}
+      {showHotelForm && <div className="admin-modal tour-editor-screen" onClick={() => { setShowHotelForm(false); setEditingHotelId(null) }}><form className="admin-modal-card tour-editor-modal" onClick={(event) => event.stopPropagation()} onSubmit={saveHotel}><div className="admin-card-title"><div><p className="eyebrow">სასტუმროების კატალოგი</p><h2>{editingHotelId ? 'სასტუმროს რედაქტირება' : 'სასტუმროს დამატება'}</h2></div><button type="button" className="text-button" onClick={() => { setShowHotelForm(false); setEditingHotelId(null) }}>დახურვა</button></div><div className="tour-editor-layout"><div className="tour-editor-fields"><div className="booking-import"><label>Booking.com ან Hotels.com-ის ბმული<input value={hotelDraft.bookingUrl || ''} onChange={(event) => setHotelDraft((hotel) => ({ ...hotel, bookingUrl: event.target.value }))} placeholder="https://www.booking.com/hotel/..." /></label><button type="button" className="text-button" onClick={importBookingHotel} disabled={hotelImporting}>{hotelImporting ? 'იტვირთება…' : 'ინფორმაციის იმპორტი'}</button>{hotelImportError && <p>{hotelImportError}</p>}</div><div className="language-tabs">{languageOptions.map(([code, label]) => <button type="button" key={code} className={hotelLanguage === code ? 'active' : ''} onClick={() => setHotelLanguage(code)}>{label}</button>)}</div><label>სასტუმროს სახელი<input value={hotelDraft.translations[hotelLanguage].title} onChange={(event) => updateHotelDraft('title', event.target.value)} required={hotelLanguage === 'ka'} /></label><label>რეგიონი / ქალაქი<input value={hotelDraft.translations[hotelLanguage].location} onChange={(event) => updateHotelDraft('location', event.target.value)} placeholder="მაგ., თბილისი" /></label><div className="tour-editor-dual"><label>ვარსკვლავები<input value={hotelDraft.stars} onChange={(event) => setHotelDraft((hotel) => ({ ...hotel, stars: event.target.value }))} type="number" min="1" max="5" /></label><label>ნომრები<input value={hotelDraft.rooms} onChange={(event) => setHotelDraft((hotel) => ({ ...hotel, rooms: event.target.value }))} type="number" min="1" /></label></div><label>აღწერა<textarea value={hotelDraft.translations[hotelLanguage].description} onChange={(event) => updateHotelDraft('description', event.target.value)} /></label><div className="tour-editor-dual"><label>ფასი ღამეში (₾)<input value={hotelDraft.price} onChange={(event) => setHotelDraft((hotel) => ({ ...hotel, price: event.target.value }))} type="number" min="0" required /></label><label className="image-upload">სასტუმროს ფოტო<input type="file" accept="image/*" onChange={uploadHotelImage} /><span>ფაილის არჩევა</span></label></div><label>ან სურათის ბმული<input value={hotelDraft.image.startsWith('data:') ? '' : hotelDraft.image} onChange={(event) => setHotelDraft((hotel) => ({ ...hotel, image: event.target.value }))} placeholder="https://..." /></label><button className="admin-primary">{editingHotelId ? 'ცვლილებების შენახვა' : 'სასტუმროს გამოქვეყნება'}</button></div><aside className="tour-live-preview"><div className="preview-heading"><p className="eyebrow">წინასწარი ნახვა</p><span>{languageOptions.find(([code]) => code === hotelLanguage)?.[1]}</span></div><HotelCard hotel={hotelDraft} language={hotelLanguage} labels={hotelPageLabels[hotelLanguage]} preview /></aside></div></form></div>}
+      {showVehicleForm && <div className="admin-modal tour-editor-screen" onClick={() => { setShowVehicleForm(false); setEditingVehicleId(null) }}><form className="admin-modal-card tour-editor-modal" onClick={(event) => event.stopPropagation()} onSubmit={saveVehicle}><div className="admin-card-title"><div><p className="eyebrow">ტრანსპორტის კატალოგი</p><h2>{editingVehicleId ? 'მანქანის რედაქტირება' : 'მანქანის დამატება'}</h2></div><button type="button" className="text-button" onClick={() => { setShowVehicleForm(false); setEditingVehicleId(null) }}>დახურვა</button></div><div className="tour-editor-layout"><div className="tour-editor-fields"><label>ბრენდი<input value={vehicleDraft.brand} onChange={(event) => setVehicleDraft((vehicle) => ({ ...vehicle, brand: event.target.value }))} required /></label><label>მოდელი<input value={vehicleDraft.model} onChange={(event) => setVehicleDraft((vehicle) => ({ ...vehicle, model: event.target.value }))} required /></label><div className="tour-editor-dual"><label>ქალაქი<select value={vehicleDraft.city} onChange={(event) => setVehicleDraft((vehicle) => ({ ...vehicle, city: event.target.value }))}><option value="tbilisi">თბილისი</option><option value="batumi">ბათუმი</option><option value="kutaisi">ქუთაისი</option></select></label><label>ფერი<select value={vehicleDraft.color} onChange={(event) => setVehicleDraft((vehicle) => ({ ...vehicle, color: event.target.value }))}><option value="black">შავი</option><option value="white">თეთრი</option><option value="silver">ვერცხლისფერი</option><option value="red">წითელი</option></select></label></div><div className="tour-editor-dual"><label>ადგილები<input value={vehicleDraft.seats} onChange={(event) => setVehicleDraft((vehicle) => ({ ...vehicle, seats: event.target.value }))} type="number" min="1" required /></label><label>ფასი დღეში (₾)<input value={vehicleDraft.price} onChange={(event) => setVehicleDraft((vehicle) => ({ ...vehicle, price: event.target.value }))} type="number" min="0" required /></label></div><div className="tour-editor-dual"><label className="image-upload">მანქანის ფოტო<input type="file" accept="image/*" onChange={uploadVehicleImage} /><span>ფაილის არჩევა</span></label><label>ან სურათის ბმული<input value={vehicleDraft.image.startsWith('data:') ? '' : vehicleDraft.image} onChange={(event) => setVehicleDraft((vehicle) => ({ ...vehicle, image: event.target.value }))} placeholder="https://..." /></label></div><button className="admin-primary">{editingVehicleId ? 'ცვლილებების შენახვა' : 'მანქანის გამოქვეყნება'}</button></div><aside className="tour-live-preview"><div className="preview-heading"><p className="eyebrow">წინასწარი ნახვა</p><span>{vehicleDraft.city}</span></div><VehicleEditorPreview vehicle={vehicleDraft} /></aside></div></form></div>}
+    </section>
+  </main>
+}
+
+function TourCard({ tour: rawTour, language, labels, preview = false, index = 0, managementActions = null, onBook = null }) {
+  const tour = normalizeTour(rawTour)
+  const copy = tour.translations[language] ?? tour.translations.en
+  const image = tour.image || tourImages[index % tourImages.length]
+
+  const vehicleLabel = vehicleTypes[tour.vehicle]?.[language] ?? vehicleTypes[tour.vehicle]?.en
+  return <article className={preview ? 'tour-card tour-card-preview' : 'tour-card'} {...(!preview ? magneticCardMotion : {})}><div className="tour-image-wrap"><img className="tour-image" src={image} alt="" loading={preview ? 'eager' : 'lazy'} decoding="async" /><div className="tour-image-fade" /></div>
+    <TourTags tour={tour} copy={copy} language={language} labels={labels} vehicle={vehicleLabel} interactive={Boolean(onBook)} />
+    <div className="tour-card-copy"><h2>{copy.title || tour.translations.en?.title || '—'}</h2><strong>₾{tour.price || 0}</strong>{managementActions ? <div className="admin-card-actions">{managementActions}</div> : <button type="button" onClick={onBook}>{labels.view}</button>}</div></article>
+}
+
+function HotelCard({ hotel: rawHotel, language, labels, preview = false, index = 0, managementActions = null, onBook = null }) {
+  const hotel = normalizeHotel(rawHotel)
+  const copy = hotel.translations[language] ?? hotel.translations.en
+  const image = hotel.image || hotelImages[index % hotelImages.length]
+  const hasPrice = Number(hotel.price) > 0
+  const hasStars = Number(hotel.stars) > 0
+  const hasRooms = Boolean(hotel.rooms)
+  return <article className={preview ? 'tour-card tour-card-preview hotel-card' : 'tour-card hotel-card'} {...(!preview ? magneticCardMotion : {})}><div className="tour-image-wrap"><img className="tour-image" src={image} alt="" loading={preview ? 'eager' : 'lazy'} decoding="async" /><div className="tour-image-fade" /></div><div className="tour-pill-row"><span className="tour-pill"><i className="pill-icon region-icon" />{copy.location || labels.location}</span>{hasStars && <span className="tour-pill hotel-rating" aria-label={countLabel(language, 'stars', hotel.stars)}>{Array.from({ length: 5 }, (_, index) => <img key={index} src={`/icons/star/${index < Number(hotel.stars) ? 'starfill.svg' : 'starempty.svg'}`} alt="" />)}</span>}{hasRooms && <span className="tour-pill"><i className="pill-icon person-icon" />{countLabel(language, 'rooms', hotel.rooms)}</span>}</div><div className="tour-card-copy"><h2>{copy.title || hotel.translations.en?.title || '—'}</h2><p>{copy.description}</p><strong>{hasPrice ? <>₾{hotel.price}<small> / {language === 'ka' ? 'ღამე' : language === 'ru' ? 'ночь' : language === 'ar' ? 'ليلة' : 'night'}</small></> : labels.priceOnRequest}</strong>{managementActions ? <div className="admin-card-actions">{managementActions}</div> : <button type="button" onClick={onBook}>{labels.book}</button>}</div></article>
+}
+
+function VehicleEditorPreview({ vehicle: rawVehicle }) {
+  const vehicle = normalizeVehicle(rawVehicle)
+  return <article className="vehicle-card vehicle-card-preview"><div className="vehicle-image">{vehicle.image ? <img src={vehicle.image} alt="" /> : <div className="vehicle-image-placeholder">ფოტოს პრევიუ</div>}</div><div className="vehicle-card-copy"><div className="vehicle-tags"><span>{vehicle.city}</span><span>{vehicle.color}</span></div><h2>{vehicle.brand || 'ბრენდი'}</h2><h3>{vehicle.model || 'მოდელი'}</h3><div className="vehicle-details"><span>{vehicle.seats || '—'} ადგილი</span><strong>₾{vehicle.price || 0}<small> / დღე</small></strong></div><button type="button">მანქანის დაჯავშნა</button></div></article>
+}
+
+// Uses the same visual treatment as the public vehicle catalogue, with admin actions replacing booking.
+function AdminVehicleCard({ vehicle: rawVehicle, onEdit, onDelete }) {
+  const vehicle = normalizeVehicle(rawVehicle)
+  const labels = vehiclePageLabels.ka
+  return <article className="vehicle-card admin-listing-card"><div className="vehicle-image">{vehicle.image ? <img src={vehicle.image} alt={`${vehicle.brand} ${vehicle.model}`} loading="lazy" /> : <div className="vehicle-image-placeholder" />}</div><div className="vehicle-card-copy"><div className="vehicle-tags"><span>{labels.cities[vehicle.city] || vehicle.city}</span><span>{labels.colors[vehicle.color] || vehicle.color}</span></div><h2>{vehicle.brand || '—'}</h2><h3>{vehicle.model || '—'}</h3><div className="vehicle-details"><span>{vehicle.seats || '—'} {labels.seats}</span><strong>₾{vehicle.price || 0}<small> {labels.perDay}</small></strong></div><div className="admin-card-actions"><button type="button" className="admin-card-edit" onClick={onEdit}>რედაქტირება</button><button type="button" className="admin-card-delete" onClick={onDelete}>წაშლა</button></div></div></article>
+}
+
+export default function App() {
+  // Tracks the selected navigation item and restarts its click-bounce animation.
+  const [active, setActive] = useState(() => ({ tours: 'Tours', hotels: 'Hotels', vehicles: 'Vehicles', gallery: 'Gallery', about: 'About Us', contact: 'Contact' }[new URLSearchParams(window.location.search).get('page')] ?? 'Main'))
+  const [pressId, setPressId] = useState(0)
+  const [handoff, setHandoff] = useState(null)
+  const [aiOpen, setAiOpen] = useState(false)
+  const [savedSiteContent] = useStoredState('geotravels-content', defaultSiteContent)
+  const [siteLanguage, setSiteLanguage] = useStoredState('geotravels-site-language', 'en')
+  const [storedTours, setStoredTours] = useStoredState('geotravels-tours', seedTours)
+  const [storedHotels, setStoredHotels] = useStoredState('geotravels-hotels', seedHotels)
+  const [storedVehicles] = useStoredState('geotravels-vehicles', seedVehicles)
+  const [legacyGallery, setLegacyGallery] = useState([])
+  const [galleryLoading, setGalleryLoading] = useState(true)
+  const [page, setPage] = useState(() => new URLSearchParams(window.location.search).get('page') || 'home')
+  const [bookingDetail, setBookingDetail] = useState(null)
+  const discoverRef = useRef(null)
+  const aboutRef = useRef(null)
+  const servicesRef = useRef(null)
+  useEffect(() => {
+    if (localStorage.getItem('geotravels-old-tours-v2')) return
+    setStoredTours((items) => [...items.filter((tour) => Number(tour.id) > 10 && !seedTours.some((imported) => imported.id === tour.id)), ...seedTours])
+    localStorage.setItem('geotravels-old-tours-v2', 'true')
+  }, [setStoredTours])
+  useEffect(() => {
+    let cancelled = false
+    loadLegacyCatalogue('hotels').then((records) => {
+      if (!cancelled && Array.isArray(records)) setStoredHotels((current) => mergeLegacyHotels(current, records))
+    }).catch(() => {})
+    return () => { cancelled = true }
+  }, [setStoredHotels])
+  useEffect(() => {
+    let cancelled = false
+    loadLegacyCatalogue('gallery').then((images) => {
+      if (!cancelled) setLegacyGallery(Array.isArray(images) ? images.filter((image) => typeof image === 'string') : [])
+    }).catch(() => {
+      if (!cancelled) setLegacyGallery([])
+    }).finally(() => {
+      if (!cancelled) setGalleryLoading(false)
+    })
+    return () => { cancelled = true }
+  }, [])
+  const goHome = (event) => { event?.preventDefault(); window.history.pushState({}, '', '/'); setPage('home'); setActive('Main'); setHandoff(null) }
+  const openBookingDetail = (type, item, index = 0) => {
+    window.history.pushState({}, '', `?page=detail&type=${type}`)
+    setBookingDetail({ type, item, index })
+    setPage('detail')
+    window.scrollTo(0, 0)
+  }
+  const closeBookingDetail = () => {
+    const catalogue = bookingDetail?.type === 'hotel' ? 'hotels' : bookingDetail?.type === 'vehicle' ? 'vehicles' : 'tours'
+    const activeItem = catalogue === 'hotels' ? 'Hotels' : catalogue === 'vehicles' ? 'Vehicles' : 'Tours'
+    window.history.pushState({}, '', `?page=${catalogue}`)
+    setPage(catalogue)
+    setActive(activeItem)
+    setBookingDetail(null)
+  }
+  const selectNav = (label) => {
+    const previous = active
+    if (previous === label) return
+    setPressId((id) => id + 1)
+    setHandoff({ from: previous, to: label })
+    if (label === 'Main') { window.history.pushState({}, '', '/'); setPage('home'); setActive('Main'); return }
+    if (label === 'Tours') { setActive('Tours'); window.history.pushState({}, '', '?page=tours'); setPage('tours'); return }
+    if (label === 'Hotels') { setActive('Hotels'); window.history.pushState({}, '', '?page=hotels'); setPage('hotels'); return }
+    if (label === 'Vehicles') { setActive('Vehicles'); window.history.pushState({}, '', '?page=vehicles'); setPage('vehicles'); return }
+    if (label === 'Gallery') { setActive('Gallery'); window.history.pushState({}, '', '?page=gallery'); setPage('gallery'); return }
+    if (label === 'About Us') { setActive('About Us'); window.history.pushState({}, '', '?page=about'); setPage('about'); return }
+    if (label === 'Contact') { setActive('Contact'); window.history.pushState({}, '', '?page=contact'); setPage('contact'); return }
+    setActive(label)
+  }
+  const siteContent = normalizeSiteContent(savedSiteContent)
+  const savedCopy = siteContent.languages[siteLanguage] ?? siteContent.languages.en
+  // Upgrade the original preset only. Preserve headlines written in the editor.
+  const previousTitle = {
+    en: 'Lets explore GEORGIA!',
+    ka: 'აღმოაჩინე საქართველო!',
+    ru: 'Откройте ГРУЗИЮ!',
+    ar: 'اكتشفوا جورجيا!',
+  }[siteLanguage]
+  const preset = defaultSiteContent.languages[siteLanguage]
+  const copy = previousTitle === `${savedCopy.heroLead} ${savedCopy.heroCountry}`
+    ? { ...savedCopy, heroLead: preset.heroLead, heroCountry: preset.heroCountry }
+    : savedCopy
+  const ui = buildPublicUi(siteLanguage, copy)
+
+  // Reveal each content section only after it enters the visitor's viewport.
+  useEffect(() => {
+    const sections = [discoverRef.current, aboutRef.current, servicesRef.current].filter(Boolean)
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('is-visible')
+        observer.unobserve(entry.target)
+      })
+    }, { threshold: 0.16 })
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [page])
+
+  if (window.location.pathname === '/admin' || new URLSearchParams(window.location.search).has('admin')) return <AdminPage Panel={AdminPanel} />
+  const tourLabels = tourPageLabels[siteLanguage] ?? tourPageLabels.en
+  const hotelLabels = hotelPageLabels[siteLanguage] ?? hotelPageLabels.en
+  const vehicleLabels = vehiclePageLabels[siteLanguage] ?? vehiclePageLabels.en
+  const galleryLabels = galleryPageLabels[siteLanguage] ?? galleryPageLabels.en
+  const aboutLabels = aboutPageLabels[siteLanguage] ?? aboutPageLabels.en
+  const contactLabels = contactPageLabels[siteLanguage] ?? contactPageLabels.en
+  const publicTours = storedTours.filter((tour) => Number(tour.id) > 10)
+  const publicHotels = storedHotels.filter((hotel) => Number(hotel.id) > 10)
+  return <main className={page === 'tours' || page === 'hotels' || page === 'vehicles' || page === 'gallery' || page === 'about' || page === 'contact' || page === 'detail' ? 'page-shell tours-page' : 'page-shell'} lang={siteLanguage} dir={siteLanguage === 'ar' ? 'rtl' : 'ltr'} style={{ '--red': siteContent.appearance.accent, '--paper': siteContent.appearance.background, '--hero-scale': siteContent.appearance.heroScale / 100 }}>
+    <SiteHeader active={active} handoff={handoff} language={siteLanguage} languageOptions={languageOptions} navigation={navigation} labels={ui.nav} pressId={pressId} onNavigate={selectNav} onLanguageChange={setSiteLanguage} onHome={goHome} onAiOpen={() => setAiOpen(true)} />
+    <PageView key={page}>{page === 'detail' && bookingDetail ? <BookingDetailPage detail={bookingDetail} language={siteLanguage} vehicleLabels={vehicleLabels} fallbackImages={{ tour: tourImages[bookingDetail.index % tourImages.length] || tourImages[0], hotel: hotelImages[0] }} tourLabels={tourLabels} vehicleName={vehicleTypes[bookingDetail.item.vehicle]?.[siteLanguage]} contacts={contactDetails} onBack={closeBookingDetail} /> : page === 'tours' ? <ToursPage labels={tourLabels} tours={publicTours.map(normalizeTour)} TourCard={({ tour, index }) => <TourCard tour={tour} language={siteLanguage} labels={tourLabels} index={index} onBook={() => openBookingDetail('tour', tour, index)} />} /> : page === 'hotels' ? <HotelsPage labels={hotelLabels} hotels={publicHotels.map(normalizeHotel)} HotelCard={({ hotel, index }) => <HotelCard hotel={hotel} language={siteLanguage} labels={hotelLabels} index={index} onBook={() => openBookingDetail('hotel', hotel)} />} /> : page === 'vehicles' ? <VehiclesPage language={siteLanguage} labels={vehicleLabels} vehicles={storedVehicles.map(normalizeVehicle)} onBook={(vehicle) => openBookingDetail('vehicle', vehicle)} /> : page === 'gallery' ? <GalleryPage language={siteLanguage} labels={galleryLabels} images={legacyGallery} loading={galleryLoading} imageBase={legacyImageBase.gallery} /> : page === 'about' ? <AboutPage labels={aboutLabels} copy={copy} ui={ui} image={siteContent.appearance.images.about} /> : page === 'contact' ? <ContactPage labels={contactLabels} details={contactDetails} /> : <HomePage copy={copy} ui={ui} customSections={siteContent.customSections} language={siteLanguage} heroImage={siteContent.appearance.heroImage} mediaImages={siteContent.appearance.images} imageCrops={siteContent.appearance.imageCrops} sectionStyles={siteContent.appearance.sectionStyles} discoverRef={discoverRef} aboutRef={aboutRef} servicesRef={servicesRef} />}{page !== 'contact' && page !== 'detail' && <ContactCallout labels={contactLabels} />}</PageView>
+    {aiOpen && <AiUnavailableSplash language={siteLanguage} onClose={() => setAiOpen(false)} />}
+  </main>
+}

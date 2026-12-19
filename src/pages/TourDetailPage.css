@@ -1,0 +1,51 @@
+/* The photo replaces the rotating art, retaining the shared hero fade and title. */
+.page-shell .tour-detail .hero .hero-visual {
+  background: var(--surface) !important;
+}
+.tour-detail .hero-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.page-shell .tour-detail .hero-visual::after {
+  background: linear-gradient(#0005, transparent 32%, #0008 68%, var(--paper));
+}
+.tour-layout {
+  width: min(1120px, calc(100% - 2 * var(--gutter)));
+  margin: 28px auto clamp(64px, 8vw, 120px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 32%);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.tour-story h2 { margin: 0 0 20px; font-size: clamp(30px, 3vw, 48px); line-height: 1.15; font-weight: 400; }
+.tour-layout p { margin: 0; line-height: 1.65; white-space: pre-line; }
+.tour-story > p, .tour-story section { font-size: clamp(16px, 1.3vw, 19px); }
+.tour-story dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 28px 0 12px; }
+.tour-story dl div, .tour-team, .tour-enquiry {
+  padding: 22px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.tour-story dt, .tour-layout small, .tour-enquiry p { color: var(--muted); font-size: 14px; }
+.tour-story dd { margin: 8px 0 0; font-size: 18px; }
+.tour-team { display: flex; gap: 16px; align-items: center; }
+.tour-team .guide-icon { width: 30px; height: 30px; flex: none; background-color: var(--red); mask: url('/icons/tours.svg') center / contain no-repeat; }
+.tour-story section { margin-top: 44px; }
+.tour-story ol { padding-inline-start: 2em; }
+.tour-story li { padding: 14px 8px; border-bottom: 1px solid var(--line); }
+.tour-story li::marker { color: var(--muted); }
+.tour-enquiry { position: sticky; top: 125px; display: grid; gap: 14px; padding: 28px; border-radius: 32px; }
+.tour-enquiry strong { font-size: clamp(26px, 2.5vw, 40px); font-weight: 400; }
+.tour-enquiry a { text-align: center; color: white; font-size: 15px; text-underline-offset: 4px; }
+.tour-enquiry a:first-of-type { background: var(--red); padding: 16px; border-radius: 40px; text-decoration: none; margin-block: 6px; }
+.tour-enquiry a:first-of-type:hover { background: #ce0521; }
+@media (max-width: 820px) {
+  .tour-layout { grid-template-columns: minmax(0, 1fr); }
+  .tour-enquiry { position: static; }
+  .tour-story dl div { padding: 16px; }
+  .tour-story dd { font-size: 16px; }
+}

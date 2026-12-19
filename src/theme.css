@@ -1,0 +1,132 @@
+/* Keep heading metrics and layout in App.css. Nested highlights use the same face. */
+body, button, input, select, textarea, .page-shell, .admin-shell, .preview-site {
+  font-family: 'Google Sans', Arial, sans-serif;
+}
+:is(.page-shell, .preview-site, .admin-shell, .admin-login) :is(h1,h2,h3,h4,h5,h6),
+:is(.page-shell, .preview-site, .admin-shell) :is(h1,h2,h3,h4,h5,h6) :is(span,strong,em,b),
+.about-values-note {
+  font-family: 'ArcOne', 'Google Sans', sans-serif !important;
+}
+body .eyebrow, body [lang] .eyebrow { font-family: 'Google Sans', sans-serif; }
+
+/* Share the public palette with the live editor canvas. */
+:is(.page-shell, .editor-preview-site) {
+  color-scheme: dark;
+  --surface: #292929;
+  --ink: #fff;
+  --muted: #c9c6c7;
+  --line: #ffffff1a;
+  color: var(--ink);
+}
+.page-shell .site-header { background: linear-gradient(#14080b38, transparent); }
+.page-shell .brand img, .preview-site-header img { filter: brightness(0) invert(1); }
+.page-shell :is(.nav-pill,.site-language,.ai-launcher), .editor-preview-site .preview-site-header {
+  background: #251317ed;
+  color: #ddd3d5;
+  border-color: #ffffff12;
+}
+.page-shell .nav-item { color: #c6b8bb; }
+.page-shell .nav-icon { opacity: .85; }
+.page-shell :is(.nav-item,.ai-launcher):hover { background: #ffffff0d; color: white; }
+.page-shell .nav-item.active { background: transparent; color: #ff2442; }
+.page-shell .nav-item.active .nav-icon { opacity: 1; }
+
+/* Full-bleed red artwork fades into the page before the first content block. */
+:is(.page-shell,.editor-preview-site) {
+  --header-fade: linear-gradient(transparent 38%, #21090f24 54%, #170c10a6 79%, var(--paper) 100%);
+}
+:is(.page-shell,.editor-preview-site) .hero-visual {
+  background-image: var(--header-art, url('/hero/hero1.png'));
+  background-color: #ae001e;
+}
+:is(.page-shell,.editor-preview-site) .hero-visual::before { background: transparent; }
+/* Public headers rotate the three designs even when a legacy crop was saved. */
+.page-shell .hero .hero-visual {
+  background-image: var(--header-art) !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+:is(.page-shell,.editor-preview-site) .hero-visual::after { background: var(--header-fade); }
+.page-shell .hero {
+  width: 100%;
+  max-width: none;
+  padding-inline: 3.5vw;
+  padding-bottom: clamp(48px, 5vw, 110px);
+  align-items: flex-end;
+  text-align: end;
+  color: white;
+}
+.page-shell .hero .hero-copy { width: 100%; margin: 0; text-align: end; }
+.page-shell .hero .hero-copy h1 {
+  max-width: 100%;
+  font-size: clamp(38px, 6.2vw, 150px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: normal;
+  color: white;
+  text-align: end;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.page-shell .hero .hero-copy h1 :is(span,strong,em,b) {
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+  color: white;
+}
+.page-shell .hero .hero-copy h1 .hero-line span { display: inline; animation: none; }
+.page-shell .hero .hero-intro {
+  max-width: 55ch;
+  margin: 1rem 0 0 auto;
+  margin-inline: auto 0;
+  font-size: clamp(15px, 1.2vw, 20px);
+  line-height: 1.5;
+  color: white;
+}
+.page-shell .hero .gallery-count {
+  position: absolute;
+  inset-block-start: 120px;
+  inset-inline-end: 3.5vw;
+  z-index: 2;
+  margin: 0;
+  color: white;
+}
+.page-shell .hero .gallery-count b { color: inherit; }
+.page-shell[lang="ar"] .hero .hero-copy h1 { line-height: 1.35; }
+.listing-summary {
+  width: min(1120px, calc(100% - (var(--gutter) * 2)));
+  margin: 0 auto 32px;
+  line-height: 1.6;
+}
+.listing-summary img { width: 100%; max-height: 65svh; object-fit: cover; border-radius: 32px; }
+@media (max-width: 750px) {
+  .page-shell .hero { padding-inline: 5vw; }
+  .page-shell .hero .hero-copy h1 { font-size: 8.6vw; }
+  .page-shell .hero :is(.gallery-count,.listing-detail-back) { top: 145px; }
+}
+
+:is(.page-shell,.editor-preview-site) :is(.about,.service-card,.custom-content-section,.contact-panel,
+  .contact-callout,.about-story,.about-value,.tour-card,.vehicle-card,.vehicle-filter-bar,.vehicle-empty,
+  .listing-detail-booking,.listing-detail-back,.listing-detail-facts div,.back-home,.ai-close,.tour-meta) {
+  background: var(--surface);
+}
+:is(.page-shell,.editor-preview-site) .about-copy .about-intro { color: var(--ink); }
+.page-shell .tour-card .tour-image-fade { background: linear-gradient(transparent 15%, #29292935 46%, var(--surface)); }
+.page-shell .tour-card h2 { color: var(--ink); }
+/* Native controls and card titles need a foreground on dark surfaces. */
+:is(.page-shell,.editor-preview-site) :is(.about,.service-card,.about-story,.about-value,
+  .vehicle-card,.tour-card,.contact-panel,.contact-callout,.custom-content-section,
+  .listing-detail-content,.vehicle-filter-bar,.ai-unavailable-card) {
+  color: var(--ink);
+}
+.page-shell :is(.vehicle-filter-bar,.site-header) option { color: #fff; background: #292929; }
+.page-shell .contact-form :is(input,textarea):autofill {
+  -webkit-text-fill-color: white;
+  box-shadow: 0 0 0 100px var(--surface) inset;
+}
+.page-shell .tour-card .tour-pill { background: #393738; color: white; border-color: var(--line); }
+.page-shell .tour-card .pill-icon { background-color: currentColor; }
+.page-shell .contact-detail:hover { background: #ffffff09; }
+.page-shell .ai-unavailable { background: #101010bf; }
+.page-shell .ai-unavailable-card, .page-shell .vehicle-image-placeholder { background: var(--surface); }

@@ -1,0 +1,32 @@
+/* Anchor to the whole row so edge tags stay inside the rounded card. */
+.page-shell .tour-card .tour-pill-row .tour-tag {
+  position: static;
+  width: auto;
+  margin: 0;
+  cursor: help;
+  transform: none;
+  font-weight: 400;
+}
+.page-shell .tour-card .tour-tag:is(:hover, :focus-visible) {
+  background: #50494b;
+  border-color: #ffffff55;
+}
+.page-shell .tour-card .tour-tag .tour-tag-tip {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% + 10px);
+  margin-inline: auto;
+  width: max-content;
+  max-width: 100%;
+  padding: 10px 16px;
+  background: #171416f5;
+  box-shadow: 0 6px 20px #0003;
+  border: 1px solid #ffffff24;
+  border-radius: 16px;
+  color: white;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: normal;
+  pointer-events: none;
+}
+.tour-tag-tip b { display: block; font-size: 15px; font-weight: 400; }
