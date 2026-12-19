@@ -98,6 +98,7 @@ const legacyCatalogueApi = () => {
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/Geotravels/',
   server: {
     port: 5173,
     strictPort: true,
