@@ -280,11 +280,14 @@ function buildPublicUi(language, editableCopy) {
   }
 }
 
-function useStoredState(key, initialValue) {
+function useStoredState(key, initialValue, preferInitial = false) {
   const [value, setValue] = useState(() => {
+    if (preferInitial) return initialValue
     try { return JSON.parse(localStorage.getItem(key)) ?? initialValue } catch { return initialValue }
   })
-  useEffect(() => { localStorage.setItem(key, JSON.stringify(value)) }, [key, value])
+  useEffect(() => {
+    if (!preferInitial) localStorage.setItem(key, JSON.stringify(value))
+  }, [key, value, preferInitial])
   return [value, setValue]
 }
 
@@ -490,7 +493,7 @@ function AdminPanel({ user, logout }) {
       <button className="admin-ghost" onClick={logout}>გასვლა</button>
     </aside>
     <section className="admin-main">
-      <header className="admin-topbar"><div><p className="eyebrow">GeoTravels მართვა</p><h1>{section}<span>.</span></h1></div><div className="admin-actions"><a className="admin-ghost" href="/">საიტის ნახვა ↗</a><button className="admin-primary" onClick={section === 'სასტუმროები' ? openNewHotel : section === 'ტრანსპორტი' ? openNewVehicle : openNewTour}>{section === 'სასტუმროები' ? '+ სასტუმროს დამატება' : section === 'ტრანსპორტი' ? '+ მანქანის დამატება' : '+ ტურის შექმნა'}</button></div></header>
+      <header className="admin-topbar"><div><p className="eyebrow">GeoTravels მართვა</p><h1>{section}<span>.</span></h1></div><div className="admin-actions"><a className="admin-ghost" href={import.meta.env.BASE_URL}>საიტის ნახვა ↗</a><button className="admin-primary" onClick={section === 'სასტუმროები' ? openNewHotel : section === 'ტრანსპორტი' ? openNewVehicle : openNewTour}>{section === 'სასტუმროები' ? '+ სასტუმროს დამატება' : section === 'ტრანსპორტი' ? '+ მანქანის დამატება' : '+ ტურის შექმნა'}</button></div></header>
       {section === 'მიმოხილვა' && <><div className="admin-metrics"><article><p>ახალი მოთხოვნები</p><strong>{managedBookings.filter((booking) => booking.status === 'ახალი').length}</strong><small>თქვენს პასუხს ელოდება</small></article><article><p>დადასტურებული ჯავშნები</p><strong>{confirmed.length}</strong><small>შენახული ჯავშნებიდან</small></article><article><p>ტურებიდან მიღებული შემოსავალი</p><strong>₾{revenue.toLocaleString()}</strong><small>დადასტურებული ჯავშნების ჯამი</small></article><article><p>გამოქვეყნებული ტურები</p><strong>{managedTours.filter((tour) => tour.status === 'გამოქვეყნებული').length}</strong><small>სულ {managedTours.length} შენახული</small></article></div><div className="admin-grid"><section className="admin-card booking-card"><div className="admin-card-title"><div><p className="eyebrow">ბოლო</p><h2>ჯავშნები</h2></div><button className="text-button" onClick={() => setSection('ჯავშნები')}>ყველას ნახვა</button></div><div className="booking-list">{managedBookings.length ? managedBookings.slice(-4).reverse().map((booking) => <div className="booking-row" key={booking.id}><div className="booking-avatar">{booking.guest.slice(0, 1)}</div><div className="booking-details"><strong>{booking.guest}</strong><span>{booking.trip} · {booking.date}</span></div><span className={`booking-status ${booking.status}`}>{booking.status}</span>{booking.status !== 'დადასტურებული' && <button className="approve-button" onClick={() => approve(booking.id)}>დადასტურება</button>}</div>) : <p className="admin-empty">ჯერ ჯავშნები არ არის დამატებული.</p>}</div></section><BookingActivityChart bookings={managedBookings} /></div></>}
       {section === 'ჯავშნები' && <section className="admin-card admin-table"><div className="admin-card-title"><div><p className="eyebrow">მართვა</p><h2>ჯავშნები</h2></div><button className="admin-primary" onClick={() => setShowBookingForm(true)}>+ ჯავშნის დამატება</button></div><input className="admin-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="სტუმრის ან ტურის ძიება" /><div className="booking-list">{filteredBookings.map((booking) => <div className="booking-row" key={booking.id}><div className="booking-avatar">{booking.guest.slice(0, 1)}</div><div className="booking-details"><strong>{booking.guest}</strong><span>{booking.trip} · {booking.date} · ₾{booking.value}</span></div><span className={`booking-status ${booking.status}`}>{booking.status}</span>{booking.status !== 'დადასტურებული' && <button className="approve-button" onClick={() => approve(booking.id)}>დადასტურება</button>}</div>)}</div></section>}
       {section === 'ტურები' && <section className="admin-card admin-table admin-catalogue"><div className="admin-card-title"><div><p className="eyebrow">კატალოგი</p><h2>ტურები</h2></div></div><div className="admin-listing-grid">{managedTours.length ? managedTours.map((rawTour, index) => { const tour = normalizeTour(rawTour); return <TourCard key={tour.id} tour={tour} language="ka" labels={tourPageLabels.ka} index={index} managementActions={<><button type="button" className="admin-card-edit" onClick={() => openTourEditor(tour)}>რედაქტირება</button><button type="button" className="admin-card-delete" onClick={() => deleteTour(tour.id)}>წაშლა</button></>} /> }) : <p className="admin-empty">ტურები ჯერ არ არის დამატებული.</p>}</div></section>}
@@ -540,17 +543,17 @@ function AdminVehicleCard({ vehicle: rawVehicle, onEdit, onDelete }) {
   return <article className="vehicle-card admin-listing-card"><div className="vehicle-image">{vehicle.image ? <img src={vehicle.image} alt={`${vehicle.brand} ${vehicle.model}`} loading="lazy" /> : <div className="vehicle-image-placeholder" />}</div><div className="vehicle-card-copy"><div className="vehicle-tags"><span>{labels.cities[vehicle.city] || vehicle.city}</span><span>{labels.colors[vehicle.color] || vehicle.color}</span></div><h2>{vehicle.brand || '—'}</h2><h3>{vehicle.model || '—'}</h3><div className="vehicle-details"><span>{vehicle.seats || '—'} {labels.seats}</span><strong>₾{vehicle.price || 0}<small> {labels.perDay}</small></strong></div><div className="admin-card-actions"><button type="button" className="admin-card-edit" onClick={onEdit}>რედაქტირება</button><button type="button" className="admin-card-delete" onClick={onDelete}>წაშლა</button></div></div></article>
 }
 
-export default function App() {
+export default function App({ previewData }) {
   // Tracks the selected navigation item and restarts its click-bounce animation.
   const [active, setActive] = useState(() => ({ tours: 'Tours', hotels: 'Hotels', vehicles: 'Vehicles', gallery: 'Gallery', about: 'About Us', contact: 'Contact' }[new URLSearchParams(window.location.search).get('page')] ?? 'Main'))
   const [pressId, setPressId] = useState(0)
   const [handoff, setHandoff] = useState(null)
   const [aiOpen, setAiOpen] = useState(false)
-  const [savedSiteContent] = useStoredState('geotravels-content', defaultSiteContent)
+  const [savedSiteContent] = useStoredState('geotravels-content', previewData['geotravels-content'], true)
   const [siteLanguage, setSiteLanguage] = useStoredState('geotravels-site-language', 'en')
-  const [storedTours, setStoredTours] = useStoredState('geotravels-tours', seedTours)
-  const [storedHotels, setStoredHotels] = useStoredState('geotravels-hotels', seedHotels)
-  const [storedVehicles] = useStoredState('geotravels-vehicles', seedVehicles)
+  const [storedTours, setStoredTours] = useStoredState('geotravels-tours', previewData['geotravels-tours'], true)
+  const [storedHotels, setStoredHotels] = useStoredState('geotravels-hotels', previewData['geotravels-hotels'], true)
+  const [storedVehicles] = useStoredState('geotravels-vehicles', previewData['geotravels-vehicles'], true)
   const [legacyGallery, setLegacyGallery] = useState([])
   const [galleryLoading, setGalleryLoading] = useState(true)
   const [page, setPage] = useState(() => new URLSearchParams(window.location.search).get('page') || 'home')
@@ -581,7 +584,7 @@ export default function App() {
     })
     return () => { cancelled = true }
   }, [])
-  const goHome = (event) => { event?.preventDefault(); window.history.pushState({}, '', '/'); setPage('home'); setActive('Main'); setHandoff(null) }
+  const goHome = (event) => { event?.preventDefault(); window.history.pushState({}, '', asset('')); setPage('home'); setActive('Main'); setHandoff(null) }
   const openBookingDetail = (type, item, index = 0) => {
     window.history.pushState({}, '', `?page=detail&type=${type}`)
     setBookingDetail({ type, item, index })
@@ -601,7 +604,7 @@ export default function App() {
     if (previous === label) return
     setPressId((id) => id + 1)
     setHandoff({ from: previous, to: label })
-    if (label === 'Main') { window.history.pushState({}, '', '/'); setPage('home'); setActive('Main'); return }
+    if (label === 'Main') { window.history.pushState({}, '', asset('')); setPage('home'); setActive('Main'); return }
     if (label === 'Tours') { setActive('Tours'); window.history.pushState({}, '', '?page=tours'); setPage('tours'); return }
     if (label === 'Hotels') { setActive('Hotels'); window.history.pushState({}, '', '?page=hotels'); setPage('hotels'); return }
     if (label === 'Vehicles') { setActive('Vehicles'); window.history.pushState({}, '', '?page=vehicles'); setPage('vehicles'); return }
