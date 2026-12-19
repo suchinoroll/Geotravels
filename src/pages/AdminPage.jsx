@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import './AdminPage.css'
 
+const logo = `${import.meta.env.BASE_URL}icons/geotravels_logo.svg`
+
 const messages = {
   checking: 'სესიას ვამოწმებთ…',
   login: 'შედი ავტორიზებული Google ანგარიშით.',
@@ -63,7 +65,7 @@ export default function AdminPage({ Panel }) {
   if (session) return <Panel user={session.user} logout={logout} />
   return <main lang="ka" className="admin-login">
     <section>
-      <a href="/"><img width="160" src="/icons/geotravels_logo.svg" alt="GeoTravels" /></a>
+      <a href={import.meta.env.BASE_URL}><img width="160" src={logo} alt="GeoTravels" /></a>
       <h1>ადმინისტრაცია</h1>
       <p role="status">{messages[status]}</p>
       {status !== 'checking' && (status === 'offline'

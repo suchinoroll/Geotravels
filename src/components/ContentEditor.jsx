@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import HomePage from '../pages/HomePage'
 
+const asset = (path) => `${import.meta.env.BASE_URL}${path}`
+
 // The view icons are assets so the canvas controls match the rest of the site icon set.
 const viewports = [
-  ['desktop', '/icons/desktopView.svg', 'დესკტოპი'],
-  ['tablet', '/icons/tabletView.svg', 'ტაბლეტი'],
-  ['mobile', '/icons/phoneView.svg', 'მობაილი'],
+  ['desktop', asset('icons/desktopView.svg'), 'დესკტოპი'],
+  ['tablet', asset('icons/tabletView.svg'), 'ტაბლეტი'],
+  ['mobile', asset('icons/phoneView.svg'), 'მობაილი'],
 ]
 
 // The sidebar manages page-level settings; editable text and photos live directly on the canvas.

@@ -16,6 +16,8 @@ import ContactCallout from './components/ContactCallout'
 import AdminPage from './pages/AdminPage'
 import BookingDetailPage from './pages/BookingDetailPage'
 
+const asset = (path) => `${import.meta.env.BASE_URL}${path}`
+
 const navigation = [
   ['Main', 'main.svg'], ['Tours', 'tours.svg'], ['Hotels', 'hotels.svg'],
   ['Vehicles', 'vehicles.svg'], ['Gallery', 'gallery.svg'], ['About Us', 'about us.svg'], ['Contact', 'Contact.svg'],
@@ -198,7 +200,7 @@ const vehicleTypes = {
 // Each page mount picks its artwork once. Language changes and data loads keep it stable.
 function PageView({ children }) {
   const [art] = useState(() => Math.floor(Math.random() * 3) + 1)
-  return <div className="page-view" style={{ '--header-art': `url("/hero/hero${art}.png")` }}>{children}</div>
+  return <div className="page-view" style={{ '--header-art': `url("${asset(`hero/hero${art}.png`)}")` }}>{children}</div>
 }
 
 const defaultSiteContent = {
@@ -481,7 +483,7 @@ function AdminPanel({ user, logout }) {
   }
   return <main className="admin-shell" lang="ka">
     <aside className="admin-sidebar">
-      <a className="admin-brand" href="/"><img src="/icons/geotravels_logo.svg" alt="GeoTravels" /></a>
+      <a className="admin-brand" href={import.meta.env.BASE_URL}><img src={asset('icons/geotravels_logo.svg')} alt="GeoTravels" /></a>
       <p className="admin-kicker">ადმინისტრაციული პანელი</p>
       <nav className="admin-nav" aria-label="Admin navigation">{adminNavigation.map((item) => <button key={item} className={section === item ? 'admin-nav-item active' : 'admin-nav-item'} onClick={() => setSection(item)}><span className="admin-nav-mark" />{item}</button>)}</nav>
       <div className="admin-user"><span>GT</span><div><strong title={user.email}>{user.name}</strong><small>ადმინისტრატორი</small></div></div>
@@ -523,7 +525,7 @@ function HotelCard({ hotel: rawHotel, language, labels, preview = false, index =
   const hasPrice = Number(hotel.price) > 0
   const hasStars = Number(hotel.stars) > 0
   const hasRooms = Boolean(hotel.rooms)
-  return <article className={preview ? 'tour-card tour-card-preview hotel-card' : 'tour-card hotel-card'} {...(!preview ? magneticCardMotion : {})}><div className="tour-image-wrap"><img className="tour-image" src={image} alt="" loading={preview ? 'eager' : 'lazy'} decoding="async" /><div className="tour-image-fade" /></div><div className="tour-pill-row"><span className="tour-pill"><i className="pill-icon region-icon" />{copy.location || labels.location}</span>{hasStars && <span className="tour-pill hotel-rating" aria-label={countLabel(language, 'stars', hotel.stars)}>{Array.from({ length: 5 }, (_, index) => <img key={index} src={`/icons/star/${index < Number(hotel.stars) ? 'starfill.svg' : 'starempty.svg'}`} alt="" />)}</span>}{hasRooms && <span className="tour-pill"><i className="pill-icon person-icon" />{countLabel(language, 'rooms', hotel.rooms)}</span>}</div><div className="tour-card-copy"><h2>{copy.title || hotel.translations.en?.title || '—'}</h2><p>{copy.description}</p><strong>{hasPrice ? <>₾{hotel.price}<small> / {language === 'ka' ? 'ღამე' : language === 'ru' ? 'ночь' : language === 'ar' ? 'ليلة' : 'night'}</small></> : labels.priceOnRequest}</strong>{managementActions ? <div className="admin-card-actions">{managementActions}</div> : <button type="button" onClick={onBook}>{labels.book}</button>}</div></article>
+  return <article className={preview ? 'tour-card tour-card-preview hotel-card' : 'tour-card hotel-card'} {...(!preview ? magneticCardMotion : {})}><div className="tour-image-wrap"><img className="tour-image" src={image} alt="" loading={preview ? 'eager' : 'lazy'} decoding="async" /><div className="tour-image-fade" /></div><div className="tour-pill-row"><span className="tour-pill"><i className="pill-icon region-icon" />{copy.location || labels.location}</span>{hasStars && <span className="tour-pill hotel-rating" aria-label={countLabel(language, 'stars', hotel.stars)}>{Array.from({ length: 5 }, (_, index) => <img key={index} src={asset(`icons/star/${index < Number(hotel.stars) ? 'starfill.svg' : 'starempty.svg'}`)} alt="" />)}</span>}{hasRooms && <span className="tour-pill"><i className="pill-icon person-icon" />{countLabel(language, 'rooms', hotel.rooms)}</span>}</div><div className="tour-card-copy"><h2>{copy.title || hotel.translations.en?.title || '—'}</h2><p>{copy.description}</p><strong>{hasPrice ? <>₾{hotel.price}<small> / {language === 'ka' ? 'ღამე' : language === 'ru' ? 'ночь' : language === 'ar' ? 'ليلة' : 'night'}</small></> : labels.priceOnRequest}</strong>{managementActions ? <div className="admin-card-actions">{managementActions}</div> : <button type="button" onClick={onBook}>{labels.book}</button>}</div></article>
 }
 
 function VehicleEditorPreview({ vehicle: rawVehicle }) {
