@@ -1,4 +1,5 @@
 import PageHero from '../components/PageHero'
+import TourPhotos from '../components/TourPhotos'
 import { tourFacts } from '../tourFacts'
 import './TourDetailPage.css'
 
@@ -37,7 +38,7 @@ const translations = {
   },
 }
 
-export default function TourDetailPage({ tour, copy, image, language, labels, detailLabels, vehicle, contacts, onBack }) {
+export default function TourDetailPage({ tour, copy, image, language, labels, detailLabels, vehicle, contacts, onBack, car, hotel }) {
   const t = translations[language]
   const title = copy.title || tour.translations.en?.title || copy.location || labels.location
   const facts = tourFacts(tour, copy, language, labels, vehicle)
@@ -46,10 +47,7 @@ export default function TourDetailPage({ tour, copy, image, language, labels, de
   const message = encodeURIComponent(t.message + '\n' + title)
   const guide = facts.find(fact => fact.icon === 'guide')
   const rows = [
-    ...facts.filter(fact => !['guide', 'hotel'].includes(fact.icon)),
-    ...(!vehicle ? [{ heading: t.transport, value: t.absent }] : []),
-    { heading: t.hotel, value: tour.hotel ? t.included : t.absent },
-    { heading: t.guide, value: guide?.label || t.absent },
+    ...facts.filter(fact => ['region', 'person', 'calendar'].includes(fact.icon)),
   ]
 
   return <div className="tour-detail">
@@ -60,13 +58,11 @@ export default function TourDetailPage({ tour, copy, image, language, labels, de
       <div className="tour-story">
         <h2>{t.overview}</h2>
         {copy.description && <p>{copy.description}</p>}
-        <dl>{rows.map(row => <div key={row.heading}>
+        <dl className="tour-quick">{rows.map(row => <div key={row.heading}>
+          <i className={`pill-icon ${row.icon}-icon`} aria-hidden="true" />
           <dt>{row.heading}</dt><dd>{row.value}</dd>
         </div>)}</dl>
-        {guide && <div className="tour-team">
-          <i className="pill-icon guide-icon" aria-hidden="true" />
-          <div><small>{t.sample}</small><p>{guide.value}</p></div>
-        </div>}
+        <TourPhotos tour={tour} car={car} vehicle={vehicle} hotel={hotel} guide={guide} language={language} t={t} />
         {stops.length > 0 && <section><h2>{t.route}</h2>
           <ol>{stops.map((stop, index) => <li key={index}>{stop}</li>)}</ol>
         </section>}

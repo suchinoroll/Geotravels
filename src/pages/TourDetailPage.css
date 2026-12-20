@@ -23,8 +23,8 @@
 .tour-story h2 { margin: 0 0 20px; font-size: clamp(30px, 3vw, 48px); line-height: 1.15; font-weight: 400; }
 .tour-layout p { margin: 0; line-height: 1.65; white-space: pre-line; }
 .tour-story > p, .tour-story section { font-size: clamp(16px, 1.3vw, 19px); }
-.tour-story dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 28px 0 12px; }
-.tour-story dl div, .tour-team, .tour-enquiry {
+.tour-story dl, .tour-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 28px 0 12px; }
+.tour-story dl div, .tour-enquiry {
   padding: 22px;
   border-radius: 24px;
   border: 1px solid var(--line);
@@ -32,8 +32,44 @@
 }
 .tour-story dt, .tour-layout small, .tour-enquiry p { color: var(--muted); font-size: 14px; }
 .tour-story dd { margin: 8px 0 0; font-size: 18px; }
-.tour-team { display: flex; gap: 16px; align-items: center; }
-.tour-team .guide-icon { width: 30px; height: 30px; flex: none; background-color: var(--red); mask: url('/icons/tours.svg') center / contain no-repeat; }
+.tour-quick .pill-icon, .tour-photo .pill-icon { display: block; width: 24px; height: 24px; margin-bottom: 14px; background-color: white; }
+.tour-photos { margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); }
+.tour-photo {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 286px;
+  margin: 0;
+  padding: 62px 18px 20px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.tour-photo img, .tour-photo::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tour-photo::after { content: ''; background: linear-gradient(transparent 23%, #100d0e94 60%, #100d0efc); }
+.tour-photo small {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  color: white;
+  font-size: 12px;
+  background: #151415d9;
+  padding: 6px 11px;
+  border-radius: 30px;
+}
+.tour-photo figcaption { display: grid; gap: 6px; color: white; text-shadow: 0 1px 4px #0008; }
+.tour-photo figcaption span, .tour-story .tour-exclusions { font-size: 14px; }
+.tour-photo strong { font-weight: 400; font-size: 21px; line-height: 1.2; }
+.tour-story .tour-exclusions { color: var(--muted); }
 .tour-story section { margin-top: 44px; }
 .tour-story ol { padding-inline-start: 2em; }
 .tour-story li { padding: 14px 8px; border-bottom: 1px solid var(--line); }
@@ -48,4 +84,12 @@
   .tour-enquiry { position: static; }
   .tour-story dl div { padding: 16px; }
   .tour-story dd { font-size: 16px; }
+}
+@media (max-width: 590px) {
+  .tour-story dl, .tour-photos { grid-template-columns: 1fr; }
+  .tour-story dl div { display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; align-items: center; }
+  .tour-quick .pill-icon { grid-row: span 2; margin: 0; }
+  .tour-story dd { margin-top: 3px; }
+  .tour-photo { min-height: 255px; }
+  .tour-photo img { object-position: 50% 35%; }
 }

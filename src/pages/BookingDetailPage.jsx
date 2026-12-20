@@ -9,7 +9,7 @@ const detailLabels = {
 }
 
 // A real page for each selected listing, not an overlay over the catalogue.
-export default function BookingDetailPage({ detail, language, vehicleLabels, tourLabels, vehicleName, contacts, fallbackImages, onBack }) {
+export default function BookingDetailPage({ detail, language, vehicleLabels, tourLabels, vehicleName, contacts, fallbackImages, onBack, car, hotel }) {
   const labels = detailLabels[language] ?? detailLabels.en
   const isTour = detail.type === 'tour'
   const isHotel = detail.type === 'hotel'
@@ -17,7 +17,7 @@ export default function BookingDetailPage({ detail, language, vehicleLabels, tou
   const copy = isTour || isHotel ? (item.translations[language] ?? item.translations.en) : null
   const image = isTour ? item.image || fallbackImages.tour : isHotel ? item.image || fallbackImages.hotel : item.image
   const title = isTour || isHotel ? copy.title : `${item.brand} ${item.model}`
-  if (isTour) return <TourDetailPage tour={item} copy={copy} image={image} language={language} labels={tourLabels} detailLabels={labels} vehicle={vehicleName} contacts={contacts} onBack={onBack} />
+  if (isTour) return <TourDetailPage car={car} hotel={hotel} tour={item} copy={copy} image={image} language={language} labels={tourLabels} detailLabels={labels} vehicle={vehicleName} contacts={contacts} onBack={onBack} />
 
   const facts = isHotel
       ? [[labels.location, copy.location], [labels.stars, `${item.stars} / 5`], [labels.rooms, item.rooms]]

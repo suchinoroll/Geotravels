@@ -13,6 +13,15 @@ const messages = {
 }
 
 export default function AdminPage({ Panel }) {
+  // Local editor only. This never creates a Laravel session.
+  if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_ADMIN_PREVIEW === 'true'
+    && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    return <Panel user={{ name: 'ლოკალური რეჟიმი' }} logout={() => location.assign(import.meta.env.BASE_URL)} />
+  }
+  return <AuthenticatedAdmin Panel={Panel} />
+}
+
+function AuthenticatedAdmin({ Panel }) {
   const [session, setSession] = useState(null)
   const [status, setStatus] = useState('checking')
   const [result] = useState(() => new URLSearchParams(location.search).get('auth'))

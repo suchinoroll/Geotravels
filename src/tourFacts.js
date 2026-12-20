@@ -29,7 +29,7 @@ export function tourFacts(tour, copy, language, labels, vehicle) {
   ]
 
   return tags.map(([icon, label], index) => ({
-    icon, label, heading: details[language][index],
-    value: icon === 'guide' ? team.join(language === 'ar' ? '، ' : ', ') : label,
+    icon, label, heading: icon === 'guide' && tour.guideName?.trim() ? { en: 'Lead guide', ka: 'მთავარი გიდი', ru: 'Главный гид', ar: 'المرشد الرئيسي' }[language] : details[language][index],
+    value: icon === 'guide' ? tour.guideName?.trim() || team.join(language === 'ar' ? '، ' : ', ') : label,
   })).filter(fact => fact.label)
 }
