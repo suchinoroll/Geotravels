@@ -1,1 +1,25 @@
 html { scroll-behavior: smooth; } body { margin: 0; min-width: 320px; } #root { min-height: 100svh; }
+
+.cursor-pin {
+  display: none;
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 40px;
+  height: 40px;
+  z-index: 2147483647;
+  pointer-events: none;
+  transform-origin: 2px 2px;
+  user-select: none;
+}
+html.motion-cursor .cursor-pin { display: block; will-change: transform; }
+html.motion-cursor, html.motion-cursor body, html.motion-cursor #root * { cursor: none !important; }
+
+/* Align the click point with the tip of the pin. Keep native text and busy cursors. */
+@media (any-pointer: fine) {
+  html { --site-cursor: url('/Cursor.svg') 2 2; cursor: var(--site-cursor), default; }
+  #root :is(a[href], button:enabled, select, summary, label[for], [role="button"], input[type="submit"]) {
+    cursor: var(--site-cursor), pointer;
+  }
+  #root :is(input, textarea, [contenteditable="true"]) { cursor: auto; }
+  #root :is(button:enabled, a[href], [role="button"]) :is(span, i, img, svg) { cursor: inherit; }
+}

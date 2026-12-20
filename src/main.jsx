@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import MotionCursor from './components/MotionCursor.jsx'
 import './theme.css'
 import './public-assets.css'
 
@@ -26,6 +27,7 @@ async function startApp() {
 
   root.render(
     <StrictMode>
+      <MotionCursor />
       <App previewData={previewData} />
     </StrictMode>,
   )
