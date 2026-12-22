@@ -2,6 +2,20 @@ import PageHero from '../components/PageHero'
 import TourPhotos from '../components/TourPhotos'
 import { tourFacts } from '../tourFacts'
 import './TourDetailPage.css'
+import { itinerary, excludesHotel } from '../itinerary'
+import dictionary from '../itineraryTranslations.json'
+
+function ScheduleEntry({ entry, language }) {
+  const source = entry.lines.join(' ')
+  const translated = dictionary.translations[dictionary.keys[source]]?.[language]
+  return <>
+    {source && <p dir="auto">{translated || entry.lines.join('\n')}</p>}
+    {entry.photos.length > 0 && <div className="route-images">
+      {entry.photos.map((src, i) => <img key={i} src={src} alt="" loading="lazy" decoding="async"
+        onError={event => { event.currentTarget.hidden = true }} />)}
+    </div>}
+  </>
+}
 
 const translations = {
   en: {
@@ -40,10 +54,14 @@ const translations = {
 
 export default function TourDetailPage({ tour, copy, image, language, labels, detailLabels, vehicle, contacts, onBack, car, hotel }) {
   const t = translations[language]
+  const fullText = tour.fullText ?? tour.legacy?.text ?? ''
+  const { intro, days } = itinerary(fullText)
+  const dayLabel = { en: 'Day', ka: 'დღე', ru: 'День', ar: 'اليوم' }[language]
+  const hasIntro = intro.photos.length || (intro.lines.length && intro.lines.join(' ') !== copy.description)
   const title = copy.title || tour.translations.en?.title || copy.location || labels.location
   const facts = tourFacts(tour, copy, language, labels, vehicle)
   const stops = (copy.route || '').split(/\r?\n/).map(stop => stop.trim()).filter(Boolean)
-  const [whatsapp, phone, email] = contacts
+  const [whatsapp, phone] = contacts
   const message = encodeURIComponent(t.message + '\n' + title)
   const guide = facts.find(fact => fact.icon === 'guide')
   const rows = [
@@ -63,7 +81,14 @@ export default function TourDetailPage({ tour, copy, image, language, labels, de
           <dt>{row.heading}</dt><dd>{row.value}</dd>
         </div>)}</dl>
         <TourPhotos tour={tour} car={car} vehicle={vehicle} hotel={hotel} guide={guide} language={language} t={t} />
-        {stops.length > 0 && <section><h2>{t.route}</h2>
+        {!!hasIntro && !days.length && <ScheduleEntry entry={intro} language={language} />}
+        {days.length > 0 ? <section><h2>{t.route}</h2>
+          <ScheduleEntry entry={intro} language={language} />
+          <ol className="tour-schedule">{days.map((day, index) => <li key={index}>
+            <h3>{dayLabel} {day.number}</h3>
+            <ScheduleEntry entry={day} language={language} />
+          </li>)}</ol>
+        </section> : stops.length > 0 && <section><h2>{t.route}</h2>
           <ol>{stops.map((stop, index) => <li key={index}>{stop}</li>)}</ol>
         </section>}
         {copy.notes && <section><h2>{t.notes}</h2><p>{copy.notes}</p></section>}
@@ -71,10 +96,11 @@ export default function TourDetailPage({ tour, copy, image, language, labels, de
       <aside className="tour-enquiry">
         <small>{detailLabels.price.tour}</small>
         <strong>{Number(tour.price) > 0 ? <bdi>₾{tour.price}</bdi> : t.price}</strong>
+        {excludesHotel(fullText) && <p>{t.hotel} · {t.absent}</p>}
         <p>{t.hint}</p>
         <a href={whatsapp.href + '?text=' + message} target="_blank" rel="noopener noreferrer">{t.ask} · WhatsApp</a>
         <a href={phone.href}><bdi>{phone.value}</bdi></a>
-        <a href={email.href + '?subject=' + encodeURIComponent(title) + '&body=' + message}>{email.value}</a>
+        <a href={'?page=contact&listing=' + encodeURIComponent(title)}>{t.ask}</a>
       </aside>
     </div>
   </div>

@@ -32,7 +32,7 @@ export default function BookingDetailPage({ detail, language, vehicleLabels, tou
       {copy?.description && <p>{copy.description}</p>}
     </div>
     <section className="listing-detail-content">
-      <aside className="listing-detail-booking"><div><span>{labels.price[detail.type]}</span><strong>₾{item.price || 0}</strong></div><button type="button">{labels.request}</button></aside>
+      <aside className="listing-detail-booking"><div><span>{labels.price[detail.type]}</span><strong>₾{item.price || 0}</strong></div><button type="button" onClick={() => { window.location.href = '?page=contact&listing=' + encodeURIComponent(title) }}>{labels.request}</button></aside>
       <div className="listing-detail-facts">{facts.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value || '—'}</strong></div>)}</div>
     </section>
   </main>

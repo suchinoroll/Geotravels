@@ -1,21 +1,25 @@
 // Each row lists the forms used with a number in this language.
 const words = {
   en: {
+    days: ['day', 'days'],
     people: ['person', 'people'], guides: ['guide', 'guides'], rooms: ['room', 'rooms'],
     stars: ['star', 'stars'], seats: ['seat', 'seats'], photos: ['photo', 'photos'],
     vehicles: ['vehicle available', 'vehicles available'],
   },
   ka: {
+    days: ['დღე'],
     people: ['ადამიანი'], guides: ['გიდი'], rooms: ['ნომერი'], stars: ['ვარსკვლავი'],
     seats: ['ადგილი'], photos: ['ფოტო'], vehicles: ['მანქანა ხელმისაწვდომია'],
   },
   ru: {
+    days: ['день', 'дня', 'дней'],
     people: ['человек', 'человека', 'человек'], guides: ['гид', 'гида', 'гидов'],
     rooms: ['номер', 'номера', 'номеров'], stars: ['звезда', 'звезды', 'звёзд'],
     seats: ['место', 'места', 'мест'], photos: ['фотография', 'фотографии', 'фотографий'],
     vehicles: ['автомобиль доступен', 'автомобиля доступны', 'автомобилей доступно'],
   },
   ar: {
+    days: ['يوم واحد', 'يومان', 'أيام', 'يومًا', 'يوم'],
     people: ['شخص واحد', 'شخصان', 'أشخاص', 'شخصًا', 'شخص'],
     guides: ['مرشد واحد', 'مرشدان', 'مرشدين', 'مرشدًا', 'مرشد'],
     rooms: ['غرفة واحدة', 'غرفتان', 'غرف', 'غرفة', 'غرفة'],

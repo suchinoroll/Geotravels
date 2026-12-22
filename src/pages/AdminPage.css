@@ -18,3 +18,37 @@
 .admin-login h1 { margin: 36px 0 12px; font: 400 clamp(36px, 9vw, 52px)/1.1 ArcOne, sans-serif; }
 .admin-login p { color: #545863; margin: 0 0 28px; }
 .admin-login .admin-primary { display: inline-flex; text-decoration: none; }
+.sync-notice {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  max-width: min(28rem, 90vw);
+  z-index: 100000;
+  background: #252525;
+  color: white;
+  border-radius: 20px;
+  padding: 14px 20px;
+}
+.sync-notice button { color: inherit; background: none; border: none; text-decoration: underline; }
+.request-entry { padding-block: 1rem; border-bottom: 1px solid #8885; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+/* Owner-only access management */
+.access-panel { max-width: 840px; }
+.access-panel p { line-height: 1.6; margin: 12px 0; }
+.access-panel ul { list-style: none; padding: 0; margin: 24px 0; }
+.access-panel li, .access-panel form {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+}
+.access-panel li { border-bottom: 1px solid var(--line); padding: 16px 0; overflow-wrap: anywhere; }
+.access-panel .access-owner { border: 1px solid var(--line); padding: 8px 16px; border-radius: 999px; }
+.access-panel form { align-items: end; }
+.access-panel label { display: grid; gap: 8px; flex: 1 1 260px; min-width: 0; }
+.access-panel input { background: transparent; color: inherit; font: inherit; padding: 12px; border: 1px solid var(--line); border-radius: 14px; min-width: 0; width: 100%; }
+.access-panel button:disabled { opacity: .55; }
+
+.inbox-panel { overflow-wrap: anywhere; }
+.inbox-panel .admin-card-title { flex-wrap: wrap; gap: 12px; }
+.inbox-panel details { border-top: 1px solid var(--line); padding: 18px 0; }
+.inbox-panel summary { cursor: pointer; line-height: 1.6; }
+.inbox-panel time { font-size: 13px; }
+.inbox-panel p { margin-top: 12px; line-height: 1.55; white-space: pre-wrap; }
+

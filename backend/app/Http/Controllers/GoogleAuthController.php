@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\AdminAccess;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -42,7 +43,7 @@ class GoogleAuthController extends Controller
         $id = (string) $googleUser->getId();
 
         if (!$id || ($googleUser->getRaw()['email_verified'] ?? false) !== true ||
-            !in_array($email, config('services.admin.emails'), true) ||
+            !AdminAccess::allowed($email) ||
             (!str_ends_with($email, '@gmail.com') && empty($googleUser->getRaw()['hd'])) ||
             User::where('email', $email)->where(function ($query) use ($id) {
                 $query->whereNull('google_id')->orWhere('google_id', '!=', $id);
@@ -79,8 +80,9 @@ class GoogleAuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return response()->json([
-            'user' => $request->user()->only(['id', 'name', 'email', 'role']),
+            'user' => $request->user()->only(['id', 'name', 'email', 'role']) + ['isOwner'=>AdminAccess::isOwner($request->user()->email)],
             'csrf' => csrf_token(),
+            'legacyWrites' => config('services.legacy.writes') && (config('services.legacy.shared') || filled(config('services.legacy.token'))),
         ])->header('Cache-Control', 'no-store');
     }
 
@@ -96,12 +98,12 @@ class GoogleAuthController extends Controller
 
     private function configured(): bool
     {
-        return config('services.admin.emails') && config('services.google.client_id')
+        return AdminAccess::owner() !== '' && config('services.google.client_id')
             && config('services.google.client_secret') && config('services.google.redirect');
     }
 
     private function adminUrl(string $query): string
     {
-        return rtrim(config('services.admin.frontend'), '/') . '/?' . $query . '&admin';
+        return rtrim(config('services.admin.frontend'), '/') . '/?' . $query;
     }
 }

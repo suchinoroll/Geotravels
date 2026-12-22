@@ -1,5 +1,10 @@
+import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
+import { readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import catalogueTranslations from './src/catalogueTranslations.json' with { type: 'json' }
 
 const supportedHotelHost = (hostname) => ['booking.com', 'hotels.com'].some(
   (host) => hostname === host || hostname.endsWith(`.${host}`),
@@ -52,59 +57,105 @@ const hotelImportApi = () => {
   }
 }
 
-// The previous public site exposes its catalogue through these public API routes.
-// Proxy them locally so the new client reads the live source without CORS or copied data.
+// Forward only public catalogue reads, with fixed upstream paths and bodies.
 const legacyCatalogueApi = () => {
-  const handler = async (request, response) => {
-    const resource = new URL(request.url, 'http://localhost').searchParams.get('resource')
-    const requestOptions = resource === 'hotels'
-      ? { endpoint: 'Hotels', body: {} }
-      : resource === 'gallery'
-        ? { endpoint: 'Galery', body: { rows: 'all' } }
-        : null
-
-    if (!requestOptions) {
-      response.statusCode = 400
-      response.setHeader('Content-Type', 'application/json; charset=utf-8')
-      response.end(JSON.stringify({ error: 'Unsupported legacy catalogue resource.' }))
-      return
-    }
-
-    try {
-      const upstream = await fetch(`https://geotravels.ge/api/${requestOptions.endpoint}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(requestOptions.body),
-        signal: AbortSignal.timeout(15000),
+  function install(server) {
+    for (const endpoint of ['items', 'Hotels', 'Galery']) {
+      server.middlewares.use('/api/' + endpoint, async (req, res, next) => {
+        if (endpoint === 'Hotels' && req.method === 'GET') {
+          // Hand the private hotel list to Laravel's authenticated route.
+          return next()
+        }
+        if (req.method !== 'POST' || req.url !== '/') {
+          res.writeHead(404).end()
+          return
+        }
+        try {
+          const result = await fetch('https://geotravels.ge/api/' + endpoint, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(endpoint === 'Galery' ? { rows: 'all' } : { translations: true }),
+            signal: AbortSignal.timeout(12000),
+          })
+          if (!result.ok) throw new Error()
+          const payload = await result.json()
+          // Mirror the database import in development until the PHP update is installed.
+          if (endpoint !== 'Galery') {
+            const tours = endpoint === 'items'
+            const variants = tours ? catalogueTranslations.tours : catalogueTranslations.hotels
+            for (const row of (tours ? payload[0].posts : payload) ?? []) {
+              row.translations ??= variants[row.id] ?? {}
+            }
+          }
+          res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+          res.end(JSON.stringify(payload))
+        } catch {
+          res.writeHead(502).end()
+        }
       })
-      if (!upstream.ok) throw new Error('Legacy catalogue is unavailable.')
-      const data = await upstream.json()
-      response.setHeader('Content-Type', 'application/json; charset=utf-8')
-      response.setHeader('Cache-Control', 'no-store')
-      response.end(JSON.stringify({ data, importedAt: new Date().toISOString() }))
-    } catch (error) {
-      response.statusCode = 502
-      response.setHeader('Content-Type', 'application/json; charset=utf-8')
-      response.end(JSON.stringify({ error: error instanceof Error ? error.message : 'Legacy catalogue import failed.' }))
     }
   }
-
-  return {
-    name: 'legacy-catalogue-api',
-    configureServer(server) { server.middlewares.use('/api/legacy-catalogue', handler) },
-    configurePreviewServer(server) { server.middlewares.use('/api/legacy-catalogue', handler) },
-  }
+  return { name: 'legacy-catalogue', configureServer: install, configurePreviewServer: install }
 }
 
-// https://vite.dev/config/
+// Only ship assets the public site or the admin panel uses.
+const releaseAssets = {
+  name: 'geotravels-release-assets',
+  apply: 'build',
+  generateBundle() {
+    const root = fileURLToPath(new URL('./public/', import.meta.url))
+    const files = ['favicon.svg', 'Cursor.svg', 'fonts/GeoTravels-ArcOne-Tight.ttf']
+    for (const folder of ['hero', 'home', 'icons', 'icons/star']) {
+      const suffix = folder.startsWith('icons') ? '.svg' : '.webp'
+      for (const file of readdirSync(root + folder, { withFileTypes: true })) {
+        if (file.isFile() && file.name.endsWith(suffix)) files.push(folder + '/' + file.name)
+      }
+    }
+    for (const fileName of files) {
+      this.emitFile({ type: 'asset', fileName, source: readFileSync(root + fileName) })
+    }
+  },
+}
+
+// Start PHP only for the connected WebStorm preview. Never serve the project root.
+const localPhp = {
+  name: 'geotravels-local-php',
+  apply: (_, env) => env.command === 'serve' && env.mode === 'connected',
+  configureServer(server) {
+    const php = process.env.PHP_BINARY || (existsSync('C:/xampp/php/php.exe') ? 'C:/xampp/php/php.exe' : 'php')
+    const child = spawn(php, ['-S', '127.0.0.1:8001', '-t', 'public', 'public/index.php'], {
+      cwd: fileURLToPath(new URL('./backend/', import.meta.url)),
+      windowsHide: true, stdio: 'ignore',
+      env: { ...process.env, APP_ENV:'local', DB_CONNECTION:'sqlite', DB_URL:'',
+        DB_DATABASE:fileURLToPath(new URL('./backend/database/database.sqlite', import.meta.url)) },
+    })
+    child.once('error', () => server.config.logger.error('Unable to start PHP. Check PHP_BINARY.'))
+    child.once('exit', code => {
+      if (code && !child.killed) server.config.logger.error('PHP stopped. Check port 8001.')
+    })
+    const stop = () => { if (!child.killed && child.exitCode === null) child.kill() }
+    process.once('exit', stop)
+    server.httpServer?.once('close', () => {
+      process.off('exit', stop)
+      stop()
+    })
+  },
+}
+
 export default defineConfig({
-  base: '/Geotravels/',
+  base: '/',
+  build: { copyPublicDir: false },
   server: {
+    host: '127.0.0.1',
     port: 5173,
     strictPort: true,
-    proxy: { '/auth/': 'http://[::1]:8001' },
+    // Laravel matches the admin routes against the browser's original host.
+    proxy: {
+      '/auth/': { target: 'http://127.0.0.1:8001', changeOrigin: false },
+      '^/api/Hotels$': { target: 'http://127.0.0.1:8001', changeOrigin: false, bypass(req) { if (req.method === 'POST') return req.url } },
+      '^/api/(inbox(?:[?]|$)|whitelist$|contact$|cars$|Posts|bookings|UpPost[.]php|hotel[.]php|EditHotels|DelPosts|bookingsactions)': { target: 'http://127.0.0.1:8001', changeOrigin: false },
+    },
     fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/backend/**', '**/.tools/**', '**/client_secret*.json'] },
     watch: { ignored: ['**/backend/**'] },
   },
-  plugins: [react(), hotelImportApi(), legacyCatalogueApi()],
+  plugins: [react(), localPhp, hotelImportApi(), legacyCatalogueApi(), releaseAssets],
 })

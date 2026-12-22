@@ -3,6 +3,7 @@
 use App\Models\User;
 
 return [
+    'admin_table' => env('ADMIN_TABLE', 'users'),
 
     /*
     |--------------------------------------------------------------------------

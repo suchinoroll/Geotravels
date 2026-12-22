@@ -1,0 +1,131 @@
+{
+  "keys": {
+    "We can plan or change tours according your wishes! (The prices do not include the cost of the hotel)": 0,
+    "Transfer to the hotel in Tbilisi. Check in the hotel. Driving to Old Tbilisi, Mount Mtatsminda, Boat ride.": 1,
+    "Driving to Bakuriani, Check in the hotel. Driving to Didveli mount": 3,
+    "Check out the hotel. Driving to Borjomi. visit borjomi park, waterfall. Driving to Batumi. Check in the hotel in Batumi.": 11,
+    "Driving to Makhuntseti, Queen Tamaris Bridge.": 7,
+    "Driving to Sarpi, Gonio, Batumi Botanical Garden.": 8,
+    "Check out the hotel in Batumi. Driving to Tbillisi, visit Martvili, okathse on the way. Check in the Hotel in Tbilisi. Driving to Shardeni Street in Tbilisi.": 9,
+    "Check out the hotel. Driving to Mtskheta. Turtle lake, Tbilisi Mall. Transfer to the Airport.": 10,
+    "We can plan or change tours according your wishes! (the prices do not include cost of the hotels)": 0,
+    "Driving to Gudauri, Kazbegi, Ananuri fortress. Driving back to the hotel in Tbilisi": 2,
+    "Driving ti Bakuriani, Check in the hotel. Driving to Didveli mount": 3,
+    "Driving to Borjomi. visit borjomi park, waterfall. Driving back to the hotel in Bakuriani.": 4,
+    "Driving to Rabati castle,": 5,
+    "Check aou the hotel in Bakuriani. Driving to Batumi, Check in the Hotel in Batumi. Driving to Batumi boulvard, Batumi Beach, boat drive, visit seafood restaurants.": 6,
+    "Driving to Makhuntseti, Queen tamari`s Bridge.": 7,
+    "driving to Sarpi, Gonio, Batumi botanical Garden.": 8,
+    "Driving to Promete Cave, then Sataflia Cave and visit Old Kutaisi": 12,
+    "We can plan and change the tour according to your wishes! (The prices do not iclude the cost of the hotels)": 0,
+    "transfer to the hotel in Kutaisi. Check in the hotel. driving to Sataflia, Old Kutaisi, White Bridge": 13,
+    "Check out the hotel. Drovong to Batumi. Check in the hotel in Batumi. Driving to Batumi Boulvard, Beach, Boat ride, visiting seafood restaurant": 14,
+    "Driving to Makhuntseti, Queen Tamar Bridge.": 7,
+    "Check out the Hotel. Driving to Batumi botanical garden. Driving To Kutaisi, visit martvili, Okatse on the way. Check in the hotel in Kutaisi": 15,
+    "Check out the hotel. Driving to Tskaltubo Resort, Promete Cave. Transfer to the airport.": 16
+  },
+  "translations": [
+    {
+      "en": "We can tailor the itinerary to your plans. Hotel costs are excluded from the price.",
+      "ka": "მარშრუტს თქვენს სურვილებს მოვარგებთ. სასტუმროს ღირებულება ფასში არ შედის.",
+      "ru": "Маршрут можно изменить по вашему желанию. Проживание в отелях оплачивается отдельно.",
+      "ar": "يمكن تعديل البرنامج حسب رغبتك. السعر لا يشمل الإقامة في الفنادق."
+    },
+    {
+      "en": "Check in at your Tbilisi hotel, explore the old town and Mount Mtatsminda, then take a boat ride.",
+      "ka": "თბილისში სასტუმროში დაბინავების შემდეგ მოინახულეთ ძველი თბილისი და მთაწმინდა, შემდეგ კი ნავით გაისეირნეთ.",
+      "ru": "Заселение в Тбилиси, прогулка по старому городу, подъём на Мтацминду и катание на лодке.",
+      "ar": "الوصول إلى فندق تبليسي ثم زيارة البلدة القديمة وجبل متاتسميندا وجولة بالقارب."
+    },
+    {
+      "en": "Visit Gudauri, Kazbegi and Ananuri Fortress before returning to your hotel in Tbilisi.",
+      "ka": "მოინახულეთ გუდაური, ყაზბეგი და ანანურის ციხე. საღამოს დაბრუნდით თბილისში.",
+      "ru": "Гудаури, Казбеги и крепость Ананури. Возвращение в отель в Тбилиси.",
+      "ar": "زيارة غوداوري وكازبيغي وقلعة أنانوري ثم العودة إلى فندق تبليسي."
+    },
+    {
+      "en": "Travel to Bakuriani, check in and visit Mount Didveli.",
+      "ka": "გაემგზავრეთ ბაკურიანში, დაბინავდით სასტუმროში და მოინახულეთ დიდველი.",
+      "ru": "Переезд в Бакуриани, заселение и поездка на гору Дидвели.",
+      "ar": "التوجه إلى باكورياني وتسجيل الوصول وزيارة جبل ديدفيلي."
+    },
+    {
+      "en": "Explore Borjomi Park and its waterfall, then return to Bakuriani.",
+      "ka": "ეწვიეთ ბორჯომის პარკსა და ჩანჩქერს, შემდეგ დაბრუნდით ბაკურიანში.",
+      "ru": "Прогулка по парку Боржоми к водопаду и возвращение в Бакуриани.",
+      "ar": "زيارة حديقة بورجومي والشلال ثم العودة إلى باكورياني."
+    },
+    {
+      "en": "Visit Rabati Castle in Akhaltsikhe.",
+      "ka": "მოინახულეთ რაბათის ციხე ახალციხეში.",
+      "ru": "Посещение крепости Рабат в Ахалцихе.",
+      "ar": "زيارة قلعة الرباط في أخالتسيخي."
+    },
+    {
+      "en": "Check out in Bakuriani and check in at Batumi. Explore the boulevard and beach, take a boat ride and visit the seafood restaurants.",
+      "ka": "ბაკურიანიდან ბათუმში გადადით და დაბინავდით. გაისეირნეთ ბულვარში, სანაპიროზე და ნავით. ეწვიეთ ზღვის პროდუქტების რესტორნებს.",
+      "ru": "Переезд из Бакуриани в Батуми и заселение. Бульвар, пляж, прогулка на катере и рыбные рестораны.",
+      "ar": "الانتقال من باكورياني إلى فندق باتومي ثم زيارة البوليفارد والشاطئ وجولة بالقارب وزيارة مطاعم المأكولات البحرية."
+    },
+    {
+      "en": "Visit Makhuntseti and Queen Tamar’s Bridge.",
+      "ka": "მოინახულეთ მახუნცეთი და თამარის ხიდი.",
+      "ru": "Поездка в Махунцети и к мосту царицы Тамары.",
+      "ar": "زيارة ماخونتسيتي وجسر الملكة تمارا."
+    },
+    {
+      "en": "Explore Sarpi, Gonio and Batumi Botanical Garden.",
+      "ka": "მოინახულეთ სარფი, გონიო და ბათუმის ბოტანიკური ბაღი.",
+      "ru": "Сарпи, Гонио и Батумский ботанический сад.",
+      "ar": "زيارة ساربي وغونيو وحديقة باتومي النباتية."
+    },
+    {
+      "en": "Leave Batumi for Tbilisi via Martvili and Okatse. Check in and explore Shardeni Street.",
+      "ka": "ბათუმიდან თბილისისკენ გზად მარტვილი და ოკაცე მოინახულეთ. დაბინავების შემდეგ შარდენის ქუჩაზე გაისეირნეთ.",
+      "ru": "Из Батуми в Тбилиси через Мартвили и Окаце. Заселение и прогулка по улице Шардени.",
+      "ar": "الانتقال من باتومي إلى تبليسي عبر مارتفيلي وأوكاتسي ثم تسجيل الوصول وزيارة شارع شارديني."
+    },
+    {
+      "en": "Check out and visit Mtskheta, Turtle Lake and Tbilisi Mall before your airport transfer.",
+      "ka": "სასტუმროდან გასვლის შემდეგ მოინახულეთ მცხეთა, კუს ტბა და თბილისი მოლი. ბოლოს ტრანსფერი აეროპორტში.",
+      "ru": "Выезд из отеля, Мцхета, Черепашье озеро и Тбилиси Молл. Трансфер в аэропорт.",
+      "ar": "تسجيل المغادرة وزيارة متسخيتا وبحيرة السلاحف وتبليسي مول ثم التوصيل إلى المطار."
+    },
+    {
+      "en": "Leave Bakuriani for Borjomi Park and its waterfall, then check in at your hotel in Batumi.",
+      "ka": "ბაკურიანიდან ბორჯომში გაემგზავრეთ, მოინახულეთ პარკი და ჩანჩქერი, შემდეგ ბათუმში დაბინავდით.",
+      "ru": "Из Бакуриани в парк Боржоми к водопаду. Переезд в Батуми и заселение.",
+      "ar": "مغادرة باكورياني لزيارة حديقة بورجومي والشلال ثم التوجه إلى فندق باتومي."
+    },
+    {
+      "en": "Visit Prometheus Cave and Sataplia Cave, then explore old Kutaisi.",
+      "ka": "ეწვიეთ პრომეთესა და სათაფლიის მღვიმეებს, შემდეგ ძველი ქუთაისი დაათვალიერეთ.",
+      "ru": "Пещеры Прометея и Сатаплия, затем прогулка по старому Кутаиси.",
+      "ar": "زيارة كهفي بروميثيوس وساتابليا ثم استكشاف كوتايسي القديمة."
+    },
+    {
+      "en": "Check in at Kutaisi, then visit Sataplia, the old town and the White Bridge.",
+      "ka": "ქუთაისში დაბინავების შემდეგ მოინახულეთ სათაფლია, ძველი ქუთაისი და თეთრი ხიდი.",
+      "ru": "Заселение в Кутаиси, Сатаплия, старый город и Белый мост.",
+      "ar": "تسجيل الوصول في كوتايسي ثم زيارة ساتابليا والبلدة القديمة والجسر الأبيض."
+    },
+    {
+      "en": "Check in at Batumi, walk the boulevard and beach, take a boat ride and visit a seafood restaurant.",
+      "ka": "ბათუმში დაბინავების შემდეგ გაისეირნეთ ბულვარში, სანაპიროზე და ნავით. ეწვიეთ ზღვის პროდუქტების რესტორანს.",
+      "ru": "Заселение в Батуми, прогулка по бульвару и пляжу, катание на катере и рыбный ресторан.",
+      "ar": "تسجيل الوصول في باتومي وزيارة البوليفارد والشاطئ وجولة بالقارب وزيارة مطعم للمأكولات البحرية."
+    },
+    {
+      "en": "Visit Batumi Botanical Garden, then stop at Martvili and Okatse on the way to your hotel in Kutaisi.",
+      "ka": "ეწვიეთ ბათუმის ბოტანიკურ ბაღს. ქუთაისისკენ გზად მოინახულეთ მარტვილი და ოკაცე, შემდეგ დაბინავდით.",
+      "ru": "Батумский ботанический сад, Мартвили и Окаце по пути в отель в Кутаиси.",
+      "ar": "زيارة حديقة باتومي النباتية ثم مارتفيلي وأوكاتسي في الطريق إلى فندق كوتايسي."
+    },
+    {
+      "en": "Check out and visit Tskaltubo and Prometheus Cave before your airport transfer.",
+      "ka": "სასტუმროდან გასვლის შემდეგ მოინახულეთ წყალტუბო და პრომეთეს მღვიმე. ბოლოს ტრანსფერი აეროპორტში.",
+      "ru": "Выезд из отеля, курорт Цхалтубо и пещера Прометея. Трансфер в аэропорт.",
+      "ar": "مغادرة الفندق وزيارة تسقالتوبو وكهف بروميثيوس ثم التوصيل إلى المطار."
+    }
+  ]
+}

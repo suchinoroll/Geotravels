@@ -1,43 +1,37 @@
-@font-face {
-  font-family: 'ArcOne';
-  src: url('/Geotravels/fonts/GeoTravels-ArcOne-Tight.ttf') format('truetype');
-  font-display: swap;
-}
-
 .region-icon {
-  -webkit-mask-image: url('/Geotravels/icons/region.svg');
-  mask-image: url('/Geotravels/icons/region.svg');
+  -webkit-mask-image: url('/icons/region.svg');
+  mask-image: url('/icons/region.svg');
 }
 
 .calendar-icon {
-  -webkit-mask-image: url('/Geotravels/icons/Calendar.svg');
-  mask-image: url('/Geotravels/icons/Calendar.svg');
+  -webkit-mask-image: url('/icons/Calendar.svg');
+  mask-image: url('/icons/Calendar.svg');
 }
 
 .person-icon {
-  -webkit-mask-image: url('/Geotravels/icons/about us.svg');
-  mask-image: url('/Geotravels/icons/about us.svg');
+  -webkit-mask-image: url('/icons/about us.svg');
+  mask-image: url('/icons/about us.svg');
 }
 
 .vehicle-icon {
-  -webkit-mask-image: url('/Geotravels/icons/vehicles.svg');
-  mask-image: url('/Geotravels/icons/vehicles.svg');
+  -webkit-mask-image: url('/icons/vehicles.svg');
+  mask-image: url('/icons/vehicles.svg');
 }
 
 .guide-icon {
-  -webkit-mask-image: url('/Geotravels/icons/tours.svg');
-  mask-image: url('/Geotravels/icons/tours.svg');
+  -webkit-mask-image: url('/icons/tours.svg');
+  mask-image: url('/icons/tours.svg');
 }
 
 .hotel-icon {
-  -webkit-mask-image: url('/Geotravels/icons/hotels.svg');
-  mask-image: url('/Geotravels/icons/hotels.svg');
+  -webkit-mask-image: url('/icons/hotels.svg');
+  mask-image: url('/icons/hotels.svg');
 }
 
 .hero-visual {
-  background-image: url('/Geotravels/hero/hero1.png');
+  background-image: url('/hero/hero1.webp');
 }
 
 .tour-team .guide-icon {
-  mask: url('/Geotravels/icons/tours.svg') center / contain no-repeat;
+  mask: url('/icons/tours.svg') center / contain no-repeat;
 }

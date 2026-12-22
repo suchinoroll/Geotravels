@@ -1,0 +1,130 @@
+{
+  "version": 2,
+  "appearance": {
+    "accent": "#f70826",
+    "background": "#f4f5f6",
+    "heroScale": 100,
+    "heroImage": "",
+    "images": {
+      "discover-0": "/home/discover-0.webp",
+      "discover-1": "/home/discover-1.webp",
+      "discover-2": "/home/discover-2.webp",
+      "about": "/home/about.webp"
+    },
+    "imageCrops": {
+      "hero": {
+        "x": 43,
+        "y": 32,
+        "zoom": 1
+      }
+    },
+    "sectionStyles": {
+      "discover": {
+        "color": "#000000"
+      }
+    }
+  },
+  "customSections": [],
+  "languages": {
+    "en": {
+      "heroLead": "Lets explore",
+      "heroCountry": "GEORGIA!",
+      "discoverAccent": "Georgia",
+      "discoverRest": "Beyond expectations",
+      "discoverDescription": "Discover places worth getting lost in.",
+      "aboutBefore": "Welcome to",
+      "aboutGeorgia": "Georgia",
+      "aboutAfter": "for an unforgettable",
+      "aboutTrip": "trip.",
+      "aboutLabel": "About us",
+      "aboutIntro": "Visit the most beautiful corners of Georgia, from Kazbegi and Imereti to Adjara. Enjoy the journey and make it one to remember.",
+      "aboutText": "GeoTravels creates individual and group tours around Georgia. We make every journey comfortable, personal, and full of lasting impressions.",
+      "servicesLead": "We make ",
+      "servicesAccent": "Georgia",
+      "servicesTail": " easy to explore.",
+      "service0Title": "Custom tours",
+      "service0Description": "Thoughtfully planned trips across Georgia, made around your pace and interests.",
+      "service1Title": "Hotel bookings",
+      "service1Description": "Comfortable stays selected to fit your route, style, and budget.",
+      "service2Title": "Local guides",
+      "service2Description": "Knowledgeable guides who make each destination feel more personal.",
+      "service3Title": "Event planning",
+      "service3Description": "Memorable celebrations and gatherings, organised from start to finish."
+    },
+    "ka": {
+      "heroLead": "აღმოაჩინე",
+      "heroCountry": "საქართველო!",
+      "discoverAccent": "საქართველო",
+      "discoverRest": "მოლოდინს მიღმა",
+      "discoverDescription": "იპოვე ადგილები, სადაც დაკარგვა გინდება.",
+      "aboutBefore": "აღმოაჩინე",
+      "aboutGeorgia": "საქართველო",
+      "aboutAfter": "ჩვენთან ერთად",
+      "aboutTrip": ".",
+      "aboutLabel": "ჩვენს შესახებ",
+      "aboutIntro": "აღმოაჩინე საქართველოს ულამაზესი კუთხეები — ყაზბეგიდან კახეთამდე და აჭარამდე.",
+      "aboutText": "GeoTravels გთავაზობთ ინდივიდუალურ და ჯგუფურ ტურებს საქართველოში. ჩვენ ვიზრუნებთ კომფორტულ, პერსონალურ და დაუვიწყარ მოგზაურობაზე.",
+      "servicesLead": "საქართველოში მოგზაურობა ",
+      "servicesAccent": "მარტივია",
+      "servicesTail": ".",
+      "service0Title": "ინდივიდუალური ტურები",
+      "service0Description": "შენზე მორგებული მარშრუტები საქართველოს ყველა კუთხეში.",
+      "service1Title": "სასტუმროს დაჯავშნა",
+      "service1Description": "კომფორტული განთავსება შენი მარშრუტისა და ბიუჯეტისთვის.",
+      "service2Title": "ადგილობრივი გიდები",
+      "service2Description": "გაიცანი ადგილები ადამიანებთან ერთად, რომლებსაც ისინი ყველაზე კარგად იციან.",
+      "service3Title": "ღონისძიებების დაგეგმვა",
+      "service3Description": "შენი ღონისძიების ყველა დეტალს თავიდან ბოლომდე მოვუვლით."
+    },
+    "ru": {
+      "heroLead": "Откройте",
+      "heroCountry": "ГРУЗИЮ!",
+      "discoverAccent": "Грузия",
+      "discoverRest": "за пределами ожиданий",
+      "discoverDescription": "Откройте места, где хочется потеряться.",
+      "aboutBefore": "Добро пожаловать в",
+      "aboutGeorgia": "Грузию",
+      "aboutAfter": "для незабываемого",
+      "aboutTrip": "путешествия.",
+      "aboutLabel": "О нас",
+      "aboutIntro": "Посетите самые красивые уголки Грузии — от Казбеги и Имерети до Аджарии.",
+      "aboutText": "GeoTravels организует индивидуальные и групповые туры по Грузии. Мы делаем каждую поездку комфортной, личной и запоминающейся.",
+      "servicesLead": "Путешествовать по ",
+      "servicesAccent": "Грузии",
+      "servicesTail": " легко.",
+      "service0Title": "Индивидуальные туры",
+      "service0Description": "Маршруты по Грузии, созданные под ваш темп и интересы.",
+      "service1Title": "Бронирование отелей",
+      "service1Description": "Комфортные места для отдыха на каждом этапе пути.",
+      "service2Title": "Местные гиды",
+      "service2Description": "Живые истории и полезные советы от наших гидов.",
+      "service3Title": "Планирование событий",
+      "service3Description": "Организуем важные события от идеи до последней детали."
+    },
+    "ar": {
+      "heroLead": "اكتشفوا",
+      "heroCountry": "جورجيا!",
+      "discoverAccent": "جورجيا",
+      "discoverRest": "تتجاوز التوقعات",
+      "discoverDescription": "اكتشف أماكن تستحق أن تضل طريقك فيها.",
+      "aboutBefore": "مرحباً بكم في",
+      "aboutGeorgia": "جورجيا",
+      "aboutAfter": "من أجل رحلة",
+      "aboutTrip": "لا تُنسى.",
+      "aboutLabel": "من نحن",
+      "aboutIntro": "اكتشف أجمل زوايا جورجيا، من كازبيجي وإيميريتي إلى أدجارا.",
+      "aboutText": "تنظم GeoTravels رحلات فردية وجماعية في جورجيا. نجعل كل رحلة مريحة وشخصية ولا تُنسى.",
+      "servicesLead": "السفر في ",
+      "servicesAccent": "جورجيا",
+      "servicesTail": " سهل.",
+      "service0Title": "جولات مخصصة",
+      "service0Description": "رحلات في جورجيا مصممة حسب إيقاعك واهتماماتك.",
+      "service1Title": "حجز الفنادق",
+      "service1Description": "إقامات مريحة تناسب خط سير رحلتك وميزانيتك.",
+      "service2Title": "أدلاء محليون",
+      "service2Description": "اكتشف الأماكن من خلال قصص وتجارب محلية حقيقية.",
+      "service3Title": "تخطيط الفعاليات",
+      "service3Description": "ننظم الفعاليات والتفاصيل الصغيرة من البداية للنهاية."
+    }
+  }
+}

@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'legacy' => [
+        'shared' => env('LEGACY_SHARED_DATABASE', false),
+        'admin' => env('LEGACY_ADMIN_ORIGIN', 'https://admin.geotravels.ge'),
+        'token' => env('LEGACY_ADMIN_TOKEN'),
+        'writes' => env('LEGACY_WRITES', false),
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -30,7 +36,7 @@ return [
     ],
 
     'admin' => [
-        'frontend' => env('FRONTEND_URL', 'http://localhost:5173'),
+        'frontend' => env('FRONTEND_URL', 'https://admin.geotravels.ge'),
         'emails' => array_filter(array_map('trim', explode(',', mb_strtolower((string) env('ADMIN_EMAILS', ''))))),
     ],
 

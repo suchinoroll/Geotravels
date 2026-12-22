@@ -4,8 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode connected",
+    "dev:preview": "vite --mode standalone",
     "build": "vite build",
+    "build:connected": "vite build --mode connected",
+    "release": "npm run lint && npm run build:connected && pwsh -NoProfile -File scripts/prepare-release.ps1",
     "lint": "oxlint",
     "preview": "vite preview"
   },

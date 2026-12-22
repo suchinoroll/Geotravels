@@ -12,6 +12,7 @@ node_modules
 client_secret*.json
 dist
 dist-ssr
+/release/
 *.local
 
 # Editor directories and files
