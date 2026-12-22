@@ -1,9 +1,12 @@
+import { useEffect, useRef } from 'react'
 import PageHero from '../components/PageHero'
 import TourPhotos from '../components/TourPhotos'
 import { tourFacts } from '../tourFacts'
 import './TourDetailPage.css'
 import { itinerary, excludesHotel } from '../itinerary'
 import dictionary from '../itineraryTranslations.json'
+
+const trailCurve = 'M26 0 C26 25 96 21 88 46 S12 73 74 100'
 
 function ScheduleEntry({ entry, language }) {
   const source = entry.lines.join(' ')
@@ -57,6 +60,22 @@ export default function TourDetailPage({ tour, copy, image, language, labels, de
   const fullText = tour.fullText ?? tour.legacy?.text ?? ''
   const { intro, days } = itinerary(fullText)
   const dayLabel = { en: 'Day', ka: 'დღე', ru: 'День', ar: 'اليوم' }[language]
+  const schedule = useRef(null)
+  useEffect(() => {
+    const list = schedule.current
+    if (!list || !window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // Reveal each stop once, just before it reaches the viewport.
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.classList.add('stop-visible')
+        entry.target.querySelector('animateMotion')?.beginElement?.()
+        observer.unobserve(entry.target)
+      }
+    }, { rootMargin: '0px 0px 48px' })
+    for (const stop of list.children) observer.observe(stop)
+    return () => observer.disconnect()
+  }, [tour.id, days.length])
   const hasIntro = intro.photos.length || (intro.lines.length && intro.lines.join(' ') !== copy.description)
   const title = copy.title || tour.translations.en?.title || copy.location || labels.location
   const facts = tourFacts(tour, copy, language, labels, vehicle)
@@ -84,7 +103,19 @@ export default function TourDetailPage({ tour, copy, image, language, labels, de
         {!!hasIntro && !days.length && <ScheduleEntry entry={intro} language={language} />}
         {days.length > 0 ? <section><h2>{t.route}</h2>
           <ScheduleEntry entry={intro} language={language} />
-          <ol className="tour-schedule">{days.map((day, index) => <li key={index}>
+          <ol ref={schedule} key={tour.id} className="tour-schedule">{days.map((day, index) => <li key={index}>
+            <div className="route-trail" aria-hidden="true">
+              {index < days.length - 1 && <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d={trailCurve} vectorEffect="non-scaling-stroke" />
+                {/* A round travelling dot stays the same size even on tall photo days. */}
+                <g className="trail-runner">
+                  <animateMotion path={trailCurve} begin="indefinite" dur="1.35s" />
+                  <circle r=".01" stroke="var(--paper)" strokeWidth="14" vectorEffect="non-scaling-stroke" />
+                  <circle r=".01" stroke="var(--red)" strokeWidth="9" vectorEffect="non-scaling-stroke" />
+                </g>
+              </svg>}
+              <span>{day.number}</span>
+            </div>
             <h3>{dayLabel} {day.number}</h3>
             <ScheduleEntry entry={day} language={language} />
           </li>)}</ol>
